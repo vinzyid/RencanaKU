@@ -24,6 +24,8 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     // Ganti / setel kata sandi dari halaman Pengaturan.
     Route::post('/password', [ApiController::class, 'changePassword']);
 
+    Route::get('/ai-models', [ApiController::class, 'aiModels']);
+
     Route::get('/projects', [ApiController::class, 'projects']);
     Route::post('/projects', [ApiController::class, 'createProject']);
     Route::get('/projects/{project}', [ApiController::class, 'showProject']);

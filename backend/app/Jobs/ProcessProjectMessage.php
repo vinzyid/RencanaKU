@@ -27,10 +27,16 @@ class ProcessProjectMessage implements ShouldQueue
     /** Batas waktu job (detik) — cukup longgar untuk 3 panggilan AI. */
     public int $timeout = 300;
 
+    /** Bukan promoted property agar job lama di antrean (tanpa model) tetap bisa dibaca. */
+    public ?string $model = null;
+
     public function __construct(
         public int $projectId,
         public string $content,
-    ) {}
+        ?string $model = null,
+    ) {
+        $this->model = $model;
+    }
 
     public function handle(ApiController $controller): void
     {
@@ -41,7 +47,7 @@ class ProcessProjectMessage implements ShouldQueue
         }
 
         try {
-            $controller->processUserMessage($project, $this->content);
+            $controller->processUserMessage($project, $this->content, $this->model);
 
             $project->forceFill([
                 'prd_status' => 'idle',

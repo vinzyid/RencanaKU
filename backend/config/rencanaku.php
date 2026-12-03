@@ -1,6 +1,16 @@
 <?php
 
+// GRIPHUB_MODEL boleh berisi beberapa model dipisah koma. Semuanya bisa dipilih
+// pengguna di chat; model pertama menjadi default.
+$griphubModels = array_values(array_unique(array_filter(array_map(
+    'trim',
+    explode(',', (string) env('GRIPHUB_MODEL', 'glm-5.4'))
+)))) ?: ['glm-5.4'];
+
 return [
+    // Model yang boleh dipilih pengguna di chat.
+    'models' => $griphubModels,
+
     /*
     |--------------------------------------------------------------------------
     | AI Provider Chain
@@ -23,7 +33,8 @@ return [
             'driver' => 'openai',
             'endpoint' => env('GRIPHUB_BASE_URL', 'https://griphubrouter.web.id/v1').'/chat/completions',
             'key' => env('GRIPHUB_API_KEY'),
-            'model' => env('GRIPHUB_MODEL', 'deepseek-v4-flash'),
+            'model' => $griphubModels[0],
+            'selectable' => true,
         ],
         [
             'name' => 'openrouter',

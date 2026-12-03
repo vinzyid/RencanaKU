@@ -14,6 +14,7 @@ use App\Services\Ai\PrdGenerator;
 use App\Services\ProjectFlow;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -240,6 +241,7 @@ class ApiController extends Controller
         $data = $request->validate([
             'title' => 'nullable|string|max:160',
             'prompt' => 'nullable|string|min:10',
+            'model' => $this->modelRule(),
         ]);
 
         $project = $request->user()->projects()->create([
@@ -247,10 +249,23 @@ class ApiController extends Controller
         ]);
 
         if (! empty($data['prompt'])) {
-            $this->dispatchProcessing($project, $data['prompt']);
+            $this->dispatchProcessing($project, $data['prompt'], $data['model'] ?? null);
         }
 
         return response()->json($this->projectPayload($project), 201);
+    }
+
+    /** Model AI yang bisa dipilih pengguna di chat. */
+    public function aiModels()
+    {
+        $models = config('rencanaku.models');
+
+        return response()->json(['models' => $models, 'default' => $models[0]]);
+    }
+
+    private function modelRule(): array
+    {
+        return ['nullable', 'string', Rule::in(config('rencanaku.models'))];
     }
 
     public function showProject(Request $request, Project $project)
@@ -293,9 +308,10 @@ class ApiController extends Controller
 
         $data = $request->validate([
             'content' => 'required|string|min:1|max:5000',
+            'model' => $this->modelRule(),
         ]);
 
-        $this->dispatchProcessing($project, trim($data['content']));
+        $this->dispatchProcessing($project, trim($data['content']), $data['model'] ?? null);
 
         return response()->json($this->projectPayload($project), 202);
     }
@@ -414,13 +430,16 @@ class ApiController extends Controller
      * Metode ini bersifat publik karena dipanggil dari background job
      * ProcessProjectMessage (Opsi 3 - queue), bukan langsung dari request HTTP.
      */
-    public function processUserMessage(Project $project, string $content): void
+    public function processUserMessage(Project $project, string $content, ?string $model = null): void
     {
         // Semua pemakaian token dalam alur ini diatribusikan ke user & proyek.
-        $this->generator->setContext($project->user_id, $project->id);
+        $this->generator->setContext($project->user_id, $project->id, $model);
 
         for ($attempt = 1; $attempt <= self::TURN_ATTEMPTS; $attempt++) {
             $plan = $this->planTurn($project, $content);
+            $plan['model_note'] = $model && ! str_contains((string) $plan['provider'], "({$model})")
+                ? "Catatan: model {$model} sedang tidak tersedia, jadi PRD disusun dengan {$plan['provider']}."
+                : null;
 
             if ($this->commitTurn($project, $content, $plan)) {
                 return;
@@ -544,7 +563,7 @@ class ApiController extends Controller
 
             $this->storeDetectedFlags($version, $plan['ambiguities'], $plan['contradictions']);
 
-            $notes = [];
+            $notes = array_filter([$plan['model_note']]);
 
             if ($plan['mode'] === 'revision') {
                 // Revisi bebas tidak memicu interogasi baru: pertanyaan yang muncul
@@ -805,14 +824,14 @@ class ApiController extends Controller
      * Tandai proyek sedang diproses lalu jalankan pemrosesan pesan di
      * background job (Opsi 3 - queue). Request HTTP tidak menunggu AI.
      */
-    private function dispatchProcessing(Project $project, string $content): void
+    private function dispatchProcessing(Project $project, string $content, ?string $model = null): void
     {
         $project->forceFill([
             'prd_status' => 'processing',
             'prd_error' => null,
         ])->save();
 
-        ProcessProjectMessage::dispatch($project->id, $content);
+        ProcessProjectMessage::dispatch($project->id, $content, $model);
     }
 
     /**

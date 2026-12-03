@@ -26,10 +26,11 @@ class PrdGenerator
     /**
      * Set konteks user/project agar pemakaian token tercatat ke pemilik yang benar.
      */
-    public function setContext(?int $userId, ?int $projectId = null): static
+    public function setContext(?int $userId, ?int $projectId = null, ?string $model = null): static
     {
         $this->contextUserId = $userId;
         $this->contextProjectId = $projectId;
+        $this->gateway->useModel($model);
 
         return $this;
     }

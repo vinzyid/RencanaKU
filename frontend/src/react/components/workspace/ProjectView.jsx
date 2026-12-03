@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useProject } from '../../context/ProjectContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
+import ModelPicker from './ModelPicker.jsx';
 import { STEPS, stageLabel, timeAgo, nl2br, esc } from '../../utils/format.js';
 import { chevronLeft, paperclip, send, fileMd, check, spinner } from '../../utils/icons.js';
 
@@ -265,6 +266,10 @@ export default function ProjectView() {
                 </div>
 
                 <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30">
+                    <div className="mb-2 flex items-center gap-2">
+                        <span className="text-[11px] text-slate-400 font-medium">Model AI</span>
+                        <ModelPicker disabled={isAiTyping} />
+                    </div>
                     <form onSubmit={handleSubmit} className="flex items-center gap-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-2.5 focus-within:ring-2 focus-within:ring-[#5B4DF6]">
                         <button type="button" onClick={() => showToast('Upload lampiran akan segera hadir. 🚧', 'info')} className="p-1"><span dangerouslySetInnerHTML={{ __html: paperclip }} /></button>
                         <textarea

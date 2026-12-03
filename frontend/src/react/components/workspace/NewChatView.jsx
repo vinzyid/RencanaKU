@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useProject } from '../../context/ProjectContext.jsx';
+import ModelPicker from './ModelPicker.jsx';
 import { send, spinner } from '../../utils/icons.js';
 
 const SUGGESTIONS = [
@@ -93,7 +94,8 @@ export default function NewChatView() {
                     placeholder="Contoh: Saya ingin membuat aplikasi kasir untuk warung kopi yang bisa catat stok dan laporan harian..."
                     className="w-full bg-transparent px-2 py-1 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none resize-none max-h-60"
                 />
-                <div className="flex items-center justify-between pt-2">
+                <div className="flex items-center justify-between gap-2 pt-2">
+                    <ModelPicker disabled={busy} />
                     <span className="hidden sm:block text-[11px] text-slate-400 font-medium px-2">Enter untuk kirim · Shift + Enter untuk baris baru</span>
                     <button
                         type="submit"

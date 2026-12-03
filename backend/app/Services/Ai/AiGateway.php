@@ -3,6 +3,7 @@
 namespace App\Services\Ai;
 
 use App\Models\TokenUsage;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -19,6 +20,9 @@ use Illuminate\Support\Facades\Log;
 class AiGateway
 {
     private ?string $lastProvider = null;
+
+    /** Model pilihan pengguna (null = model default). */
+    private ?string $model = null;
 
     /** @var array{user_id?: ?int, project_id?: ?int, mode?: ?string} */
     private array $context = [];
@@ -45,6 +49,31 @@ class AiGateway
         ];
 
         return $this;
+    }
+
+    public function useModel(?string $model): static
+    {
+        $this->model = $model;
+
+        return $this;
+    }
+
+    /**
+     * Chain provider; model pilihan pengguna dicoba paling awal, lalu model
+     * default sebagai cadangan.
+     */
+    private function providers(): array
+    {
+        $chain = [];
+
+        foreach (config('rencanaku.providers', []) as $provider) {
+            if ($this->model && ($provider['selectable'] ?? false) && $provider['model'] !== $this->model) {
+                $chain[] = ['model' => $this->model] + $provider;
+            }
+            $chain[] = $provider;
+        }
+
+        return $chain;
     }
 
     /**
@@ -86,24 +115,38 @@ class AiGateway
      */
     public function chat(string $systemPrompt, string $userPrompt): array
     {
-        foreach (config('rencanaku.providers', []) as $provider) {
+        $timedOut = [];
+
+        foreach ($this->providers() as $provider) {
             $name = $provider['name'] ?? 'unknown';
+
+            // Provider yang tidak merespons jangan ditunggu dua kali (batas job 300 detik).
+            if (isset($timedOut[$name])) {
+                continue;
+            }
+
             $driver = $provider['driver'] ?? $name;
 
             try {
                 $result = match ($driver) {
-                    'openai' => $this->callOpenAiCompatible($provider, $systemPrompt, $userPrompt),
-                    'gemini' => $this->callGemini($provider, $systemPrompt, $userPrompt),
+                    'openai' => $this->retryOnInvalidJson(fn () => $this->callOpenAiCompatible($provider, $systemPrompt, $userPrompt)),
+                    'gemini' => $this->retryOnInvalidJson(fn () => $this->callGemini($provider, $systemPrompt, $userPrompt)),
                     default => $this->localEngine->respond($userPrompt),
                 };
 
                 if (is_array($result)) {
-                    $this->lastProvider = $name;
+                    $this->lastProvider = ($provider['selectable'] ?? false)
+                        ? "{$name} ({$provider['model']})"
+                        : $name;
 
                     return $result;
                 }
             } catch (\Throwable $e) {
-                Log::warning("[AiGateway] provider {$name} gagal: {$e->getMessage()}");
+                if ($e instanceof ConnectionException) {
+                    $timedOut[$name] = true;
+                }
+                $model = $provider['model'] ?? '-';
+                Log::warning("[AiGateway] provider {$name} ({$model}) gagal: {$e->getMessage()}");
             }
         }
 
@@ -111,6 +154,29 @@ class AiGateway
         $this->lastProvider = 'local';
 
         return $this->localEngine->respond($userPrompt);
+    }
+
+    /** Jawaban rusak hanya diulang bila datang cepat, agar job tidak melewati batas 300 detik. */
+    private const RETRY_MAX_SECONDS = 20;
+
+    /**
+     * Sebagian model sesekali menyisipkan karakter nyasar sehingga JSON rusak;
+     * satu kali percobaan ulang biasanya cukup.
+     */
+    private function retryOnInvalidJson(\Closure $call): ?array
+    {
+        $startedAt = microtime(true);
+
+        try {
+            return $call();
+        } catch (InvalidAiResponseException $e) {
+            if (microtime(true) - $startedAt > self::RETRY_MAX_SECONDS) {
+                throw $e;
+            }
+            Log::warning("[AiGateway] {$e->getMessage()}, mencoba ulang sekali");
+
+            return $call();
+        }
     }
 
     /**
@@ -194,7 +260,7 @@ class AiGateway
     private function decodeJson(?string $content): ?array
     {
         if (! is_string($content) || trim($content) === '') {
-            throw new \RuntimeException('respons LLM kosong');
+            throw new InvalidAiResponseException('respons LLM kosong');
         }
 
         $clean = trim($content);
@@ -220,7 +286,7 @@ class AiGateway
             return $salvaged;
         }
 
-        throw new \RuntimeException('respons LLM bukan JSON valid');
+        throw new InvalidAiResponseException('respons LLM bukan JSON valid');
     }
 
     /**

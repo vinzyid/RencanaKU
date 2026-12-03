@@ -1,5 +1,8 @@
-import { createContext, useCallback, useContext, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { api } from '../utils/api.js';
+import { useAuth } from './AuthContext.jsx';
+
+const MODEL_KEY = 'rencanaku_ai_model';
 
 const ProjectContext = createContext(null);
 
@@ -15,6 +18,30 @@ export function ProjectProvider({ children }) {
     const [isAiTyping, setIsAiTyping] = useState(false);
     const [activeDocTab, setActiveDocTab] = useState('preview');
     const pollRef = useRef(null);
+    const { user } = useAuth();
+    const [models, setModels] = useState([]);
+    const [model, setModelState] = useState('');
+
+    const userId = user?.id;
+    useEffect(() => {
+        if (!userId) return undefined;
+        let cancelled = false;
+        api('/ai-models', { silent: true })
+            .then((data) => {
+                if (cancelled) return;
+                let saved = null;
+                try { saved = localStorage.getItem(MODEL_KEY); } catch { /* abaikan */ }
+                setModels(data.models);
+                setModelState(data.models.includes(saved) ? saved : data.default);
+            })
+            .catch(() => { /* tanpa daftar model, backend memakai default */ });
+        return () => { cancelled = true; };
+    }, [userId]);
+
+    const setModel = useCallback((value) => {
+        setModelState(value);
+        try { localStorage.setItem(MODEL_KEY, value); } catch { /* abaikan */ }
+    }, []);
 
     const applyProjectPayload = useCallback((data) => {
         setProject(data.project || null);
@@ -82,7 +109,7 @@ export function ProjectProvider({ children }) {
         setIsAiTyping(true);
 
         try {
-            const data = await api(`/projects/${projectId}/messages`, { method: 'POST', body: JSON.stringify({ content }) });
+            const data = await api(`/projects/${projectId}/messages`, { method: 'POST', body: JSON.stringify({ content, model: model || null }) });
             applyProjectPayload(data);
             if ((data.prd_status || data.project?.prd_status) === 'processing') {
                 const err = await pollProjectUntilIdle(projectId);
@@ -95,7 +122,7 @@ export function ProjectProvider({ children }) {
         } finally {
             setIsAiTyping(false);
         }
-    }, [project, applyProjectPayload, pollProjectUntilIdle]);
+    }, [project, model, applyProjectPayload, pollProjectUntilIdle]);
 
     const finalize = useCallback(async () => {
         const data = await api(`/projects/${project.id}/finalize`, { method: 'POST' });
@@ -111,6 +138,7 @@ export function ProjectProvider({ children }) {
 
     const value = {
         project, messages, prd, diff, stage, validation, prdStatus, prdError, isAiTyping, activeDocTab,
+        models, model, setModel,
         setActiveDocTab, applyProjectPayload, resetProjectState, openProject,
         pollProjectUntilIdle, sendMessage, finalize, createProject, setIsAiTyping, setProject, setPrd, setValidation, setStage,
     };
