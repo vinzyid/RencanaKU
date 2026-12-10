@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { timeAgo } from '../../utils/format.js';
@@ -16,7 +16,10 @@ function StatusLabel({ final }) {
 }
 
 export default function DashboardView() {
-    const { user, projects } = useAuth();
+    const { user, projects, refreshProjects } = useAuth();
+
+    // Selalu ambil status terbaru (mis. PRD baru difinalisasi) saat Dashboard dibuka.
+    useEffect(() => { refreshProjects({ silent: true }).catch(() => {}); }, [refreshProjects]);
     const navigate = useNavigate();
     const [idea, setIdea] = useState('');
 

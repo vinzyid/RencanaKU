@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useShell } from '../../context/ShellContext.jsx';
 import { useProject } from '../../context/ProjectContext.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { timeAgo, hasItems, normalizeItems, generateMarkdown } from '../../utils/format.js';
 import { brandLogoSmall, check, share, download, spinner, copy } from '../../utils/icons.js';
@@ -71,6 +72,7 @@ export default function DocumentationView() {
     const { showToast } = useToast();
     const proj = useProject();
     const { project, prd, validation, activeDocTab, setActiveDocTab, openProject, finalize, pollProjectUntilIdle } = proj;
+    const { refreshProjects } = useAuth();
     // Hook harus dipanggil sebelum return awal di bawah (aturan urutan hook React).
     const [copiedLabel, setCopiedLabel] = useState(null);
 
@@ -150,6 +152,8 @@ export default function DocumentationView() {
         try {
             const data = await finalize();
             if (data.prd_status === 'processing') await pollProjectUntilIdle(project.id);
+            // Status Final juga harus terlihat di Dashboard & daftar proyek.
+            refreshProjects().catch(() => {});
         } catch (err) {
             showToast(err.message || 'Gagal melakukan finalisasi PRD.', 'error');
         }

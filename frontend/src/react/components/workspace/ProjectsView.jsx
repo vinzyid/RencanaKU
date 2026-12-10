@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useShell } from '../../context/ShellContext.jsx';
@@ -67,7 +68,10 @@ function ProjectCard({ project, index }) {
 }
 
 export default function ProjectsView() {
-    const { projects } = useAuth();
+    const { projects, refreshProjects } = useAuth();
+
+    // Ambil status terbaru (Draft/Final) setiap kali daftar proyek dibuka.
+    useEffect(() => { refreshProjects({ silent: true }).catch(() => {}); }, [refreshProjects]);
     const shell = useShell();
 
     const filteredProjects = projects.filter((p) => {

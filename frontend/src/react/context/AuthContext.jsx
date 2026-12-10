@@ -58,8 +58,9 @@ export function AuthProvider({ children }) {
         return { user: meRes.user, projects: projectsRes.projects || [] };
     }, []);
 
-    const refreshProjects = useCallback(async () => {
-        const data = await api('/projects');
+    // silent: refresh latar belakang tanpa memunculkan indikator loading global.
+    const refreshProjects = useCallback(async ({ silent = false } = {}) => {
+        const data = await api('/projects', { silent });
         setProjects(data.projects || []);
         return data.projects || [];
     }, []);
