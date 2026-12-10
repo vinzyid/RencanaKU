@@ -53,7 +53,7 @@ export default function AuthPage() {
 
     return (
         <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-white dark:bg-[#0B0D14] transition-colors">
-            <div className="lg:col-span-7 flex flex-col min-h-screen lg:min-h-0 p-6 sm:p-10 lg:p-12 relative">
+            <div className="lg:col-span-7 flex flex-col min-h-screen lg:min-h-0 px-5 py-4 sm:p-10 lg:p-12 relative">
                 <div className="flex items-center justify-between w-full">
                     <button onClick={() => navigate('/')} className="flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition group">
                         <span dangerouslySetInnerHTML={{ __html: back }} />
@@ -64,33 +64,33 @@ export default function AuthPage() {
                     </button>
                 </div>
 
-                <div className="flex-1 flex flex-col justify-center items-center w-full py-10">
-                    <div className="w-full max-w-md">
-                        <div className="flex items-center gap-3 mb-8">
+                <div className="flex-1 flex flex-col justify-center items-center w-full py-6 sm:py-10">
+                    <div className="w-full max-w-sm sm:max-w-md">
+                        <div className="flex items-center gap-2.5 sm:gap-3 mb-5 sm:mb-8">
                             <span dangerouslySetInnerHTML={{ __html: brandLogo }} />
-                            <span className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white font-heading">RencanaKU</span>
+                            <span className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white font-heading">RencanaKU</span>
                         </div>
 
-                        <div className="mb-8">
-                            <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white mb-2 font-heading">
+                        <div className="mb-5 sm:mb-8">
+                            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-1.5 sm:mb-2 font-heading">
                                 {isRegister ? 'Buat akun RencanaKU' : 'Masuk ke akun kamu'}
                             </h1>
-                            <p className="text-sm text-slate-500 dark:text-slate-400">
+                            <p className="text-[13px] sm:text-sm text-slate-500 dark:text-slate-400">
                                 {isRegister ? 'Mulai rancang ide requirement kamu secara terstruktur.' : 'Lanjutkan perjalanan dari ide menjadi PRD yang nyata.'}
                             </p>
                         </div>
 
-                        <form onSubmit={handleSubmit} className="space-y-4">
+                        <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
                             {isRegister && (
                                 <div>
                                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nama Lengkap</label>
-                                    <input name="name" type="text" placeholder="Abyan Bergas" required className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#5B4DF6] transition" />
+                                    <input name="name" type="text" placeholder="Abyan Bergas" required className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#5B4DF6] transition" />
                                 </div>
                             )}
 
                             <div>
                                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Email</label>
-                                <input name="email" type="email" placeholder="nama@email.com" required className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#5B4DF6] transition" />
+                                <input name="email" type="email" placeholder="nama@email.com" required className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#5B4DF6] transition" />
                             </div>
 
                             <div>
@@ -101,8 +101,8 @@ export default function AuthPage() {
                                     )}
                                 </div>
                                 <div className="relative">
-                                    <input name="password" type={showPwd ? 'text' : 'password'} placeholder="Masukkan password" required minLength={8} className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#5B4DF6] transition" />
-                                    <button type="button" onClick={() => setShowPwd((v) => !v)} className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-600 text-xs font-semibold">{showPwd ? 'Sembunyikan' : 'Lihat'}</button>
+                                    <input name="password" type={showPwd ? 'text' : 'password'} placeholder="Masukkan password" required minLength={8} className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#5B4DF6] transition" />
+                                    <button type="button" onClick={() => setShowPwd((v) => !v)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-semibold">{showPwd ? 'Sembunyikan' : 'Lihat'}</button>
                                 </div>
                             </div>
 
@@ -113,14 +113,14 @@ export default function AuthPage() {
 
                             {error ? <p className="text-xs text-rose-500 font-medium min-h-[1rem]">{error}</p> : <p className="min-h-[1rem]" />}
 
-                            <button type="submit" disabled={busy} className="w-full btn-primary py-3 text-sm font-bold shadow-lg shadow-indigo-500/25 flex justify-center items-center gap-2 transition">
+                            <button type="submit" disabled={busy} className="w-full btn-primary py-2.5 sm:py-3 text-sm font-bold shadow-lg shadow-indigo-500/25 flex justify-center items-center gap-2 transition">
                                 {busy
                                     ? <><span dangerouslySetInnerHTML={{ __html: spinner }} /> <span>Memproses...</span></>
                                     : (isRegister ? 'Daftar Sekarang' : 'Masuk')}
                             </button>
                         </form>
 
-                        <div className="relative my-6 text-center">
+                        <div className="relative my-5 sm:my-6 text-center">
                             <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-200 dark:border-slate-800" /></div>
                             <span className="relative bg-white dark:bg-[#0B0D14] px-4 text-xs text-slate-400 font-medium">atau masuk dengan</span>
                         </div>
@@ -134,7 +134,7 @@ export default function AuthPage() {
                             </a>
                         </div>
 
-                        <p className="text-center text-xs text-slate-500 dark:text-slate-400 mt-8">
+                        <p className="text-center text-xs text-slate-500 dark:text-slate-400 mt-6 sm:mt-8">
                             {isRegister ? 'Sudah punya akun?' : 'Belum punya akun?'}
                             <button onClick={() => { setIsRegister((v) => !v); setError(''); }} className="text-[#5B4DF6] font-bold hover:underline ml-1">
                                 {isRegister ? 'Masuk sekarang' : 'Daftar sekarang'}

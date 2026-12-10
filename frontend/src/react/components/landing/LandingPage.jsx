@@ -54,10 +54,10 @@ export default function LandingPage() {
     return (
         <div className="min-h-screen bg-[#F8F9FD] dark:bg-[#0B0D14] flex flex-col transition-colors duration-200">
             <header className="sticky top-0 z-30 w-full border-b border-slate-200 dark:border-slate-800 bg-[#F8F9FD]/80 dark:bg-[#0B0D14]/80 backdrop-blur-md">
-                <div className="w-full max-w-7xl mx-auto pl-4 pr-2 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-2">
+                <div className="w-full max-w-7xl mx-auto pl-4 pr-2 sm:px-6 py-2.5 sm:py-4 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 sm:gap-3 cursor-pointer min-w-0" onClick={() => pickTab('beranda')}>
                         <span dangerouslySetInnerHTML={{ __html: brandLogo }} />
-                        <span className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white font-heading">RencanaKU</span>
+                        <span className="text-base sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white font-heading">RencanaKU</span>
                     </div>
 
                     <nav className="hidden md:flex items-center gap-8 text-sm font-medium">
@@ -75,7 +75,7 @@ export default function LandingPage() {
                     </nav>
 
                     <div className="flex items-center gap-1 sm:gap-3 shrink-0">
-                        <button onClick={toggleTheme} aria-label="Ganti tema" className="p-2 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        <button onClick={toggleTheme} aria-label="Ganti tema" className="p-1.5 sm:p-2 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                             <span dangerouslySetInnerHTML={{ __html: theme === 'dark' ? sun : moon }} />
                         </button>
                         {isAuthenticated ? (
@@ -102,19 +102,19 @@ export default function LandingPage() {
                                         </>
                                     )}
                                 </button>
-                                <button onClick={goDashboard} className="btn-primary text-sm px-3.5 sm:px-5 py-2 sm:py-2.5 flex items-center whitespace-nowrap">
-                                    Dashboard <span dangerouslySetInnerHTML={{ __html: arrowRight }} />
+                                <button onClick={goDashboard} className="btn-primary text-xs sm:text-sm px-3 sm:px-5 py-1.5 sm:py-2.5 !rounded-lg sm:!rounded-xl flex items-center gap-1 whitespace-nowrap">
+                                    Dashboard <span className="hidden sm:flex" dangerouslySetInnerHTML={{ __html: arrowRight }} />
                                 </button>
                             </>
                         ) : (
                             <>
-                                <button onClick={() => goAuth('login')} className="px-2.5 sm:px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-[#5B4DF6] transition">Masuk</button>
-                                <button onClick={() => goAuth('register')} className="btn-primary text-sm px-4 sm:px-5 py-2 sm:py-2.5">Daftar</button>
+                                <button onClick={() => goAuth('login')} className="px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-[#5B4DF6] transition">Masuk</button>
+                                <button onClick={() => goAuth('register')} className="btn-primary text-xs sm:text-sm px-3 sm:px-5 py-1.5 sm:py-2.5 !rounded-lg sm:!rounded-xl">Daftar</button>
                             </>
                         )}
                         <button
                             onClick={() => setMenuOpen((v) => !v)}
-                            className="md:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                            className="md:hidden p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                             aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'}
                             aria-expanded={menuOpen}
                             aria-controls="landing-mobile-nav"
@@ -131,7 +131,7 @@ export default function LandingPage() {
                             <button
                                 key={t.id}
                                 onClick={() => pickTab(t.id)}
-                                className={`w-full text-left rounded-lg px-3 py-3 text-sm transition ${tab === t.id ? 'font-bold text-[#5B4DF6] bg-indigo-50 dark:bg-indigo-950/40' : 'font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
+                                className={`w-full text-left rounded-lg px-3 py-2.5 text-sm transition ${tab === t.id ? 'font-bold text-[#5B4DF6] bg-indigo-50 dark:bg-indigo-950/40' : 'font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
                             >
                                 {t.label}
                             </button>

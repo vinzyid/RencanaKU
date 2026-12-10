@@ -27,31 +27,31 @@ const FAQS = [
 
 function SectionHeading({ kicker, title, subtitle }) {
     return (
-        <div className="text-center max-w-2xl mx-auto mb-10">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#5B4DF6] mb-2 block font-heading">{kicker}</span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white font-heading">{title}</h2>
-            {subtitle ? <p className="text-sm text-slate-600 dark:text-slate-400 mt-3">{subtitle}</p> : null}
+        <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-10">
+            <span className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-[#5B4DF6] mb-1.5 sm:mb-2 block font-heading">{kicker}</span>
+            <h2 className="text-2xl sm:text-4xl leading-tight font-extrabold text-slate-900 dark:text-white font-heading">{title}</h2>
+            {subtitle ? <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-400 mt-2 sm:mt-3">{subtitle}</p> : null}
         </div>
     );
 }
 
 export function FiturSection() {
     return (
-        <main className="flex-1 max-w-7xl mx-auto px-6 py-12 flex flex-col justify-center animate-fadeIn">
+        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col justify-center animate-fadeIn">
             <SectionHeading
                 kicker="Fitur Unggulan"
                 title="Semua yang kamu butuhkan, dalam satu platform."
                 subtitle="RencanaKU dirancang khusus untuk memastikan spesifikasi PRD kamu lengkap, jelas, dan siap diproses oleh AI agent."
             />
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
                 {FEATURES.map((f) => (
-                    <div key={f.title} className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-100 dark:border-slate-800/80 shadow-sm hover:shadow-md hover:border-indigo-200 dark:hover:border-indigo-800/60 transition group">
+                    <div key={f.title} className="bg-white dark:bg-slate-900 p-4 sm:p-6 rounded-xl sm:rounded-2xl border border-slate-100 dark:border-slate-800/80 shadow-sm hover:shadow-md hover:border-indigo-200 dark:hover:border-indigo-800/60 transition group">
                         <div
-                            className="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-[#5B4DF6] dark:text-indigo-400 flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-[#5B4DF6] group-hover:text-white transition duration-300"
+                            className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-[#5B4DF6] dark:text-indigo-400 flex items-center justify-center mb-3 sm:mb-4 group-hover:scale-110 group-hover:bg-[#5B4DF6] group-hover:text-white transition duration-300"
                             dangerouslySetInnerHTML={{ __html: f.icon }}
                         />
-                        <h3 className="font-bold text-slate-900 dark:text-white text-base mb-2 font-heading">{f.title}</h3>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{f.desc}</p>
+                        <h3 className="font-bold text-slate-900 dark:text-white text-[13px] sm:text-base leading-snug mb-1.5 sm:mb-2 font-heading">{f.title}</h3>
+                        <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{f.desc}</p>
                     </div>
                 ))}
             </div>
@@ -78,21 +78,21 @@ export function CaraKerjaSection() {
     ];
 
     return (
-        <main className="flex-1 max-w-7xl mx-auto px-6 py-12 flex flex-col justify-center animate-fadeIn">
-            <div className="text-center max-w-2xl mx-auto mb-12">
-                <span className="text-xs font-bold uppercase tracking-widest text-[#5B4DF6] mb-2 block font-heading">Cara Kerja</span>
-                <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white font-heading">5 Langkah Mudah Menuju PRD Sempurna</h2>
-                <p className="text-sm text-slate-600 dark:text-slate-400 mt-3">Dari ide yang masih mentah hingga dokumen siap eksekusi—ikuti alurnya dan biarkan RencanaKU merapikan sisanya.</p>
+        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col justify-center animate-fadeIn">
+            <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-12">
+                <span className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-[#5B4DF6] mb-1.5 sm:mb-2 block font-heading">Cara Kerja</span>
+                <h2 className="text-2xl sm:text-4xl leading-tight font-extrabold text-slate-900 dark:text-white font-heading">5 Langkah Mudah Menuju PRD Sempurna</h2>
+                <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-400 mt-2 sm:mt-3">Dari ide yang masih mentah hingga dokumen siap eksekusi—ikuti alurnya dan biarkan RencanaKU merapikan sisanya.</p>
             </div>
 
-            <div className="relative grid grid-cols-1 md:grid-cols-5 md:gap-8">
+            <div className="relative grid grid-cols-1 gap-3 md:grid-cols-5 md:gap-8">
                 {STEPS.map((s, idx) => {
                     const isUp = idx % 2 === 0; // kartu berselang: ganjil di atas, genap turun
                     const isActive = activeStep === idx;
                     return (
                         <div key={s.id} className="relative">
                             <div
-                                className={`step-card h-full bg-white dark:bg-slate-900 p-5 rounded-3xl border text-center flex flex-col items-center shadow-sm transition-all duration-300 card-enter cursor-default ${isActive
+                                className={`step-card h-full bg-white dark:bg-slate-900 p-4 md:p-5 rounded-2xl md:rounded-3xl border text-left md:text-center flex flex-row md:flex-col items-start md:items-center gap-3.5 md:gap-0 shadow-sm transition-all duration-300 card-enter cursor-default ${isActive
                                         ? 'border-indigo-300 dark:border-indigo-600 -translate-y-1.5 shadow-xl shadow-indigo-500/15'
                                         : 'border-slate-100 dark:border-slate-800 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-indigo-500/10 hover:border-indigo-200 dark:hover:border-indigo-800'
                                     } ${isUp ? 'md:mt-0' : 'md:mt-16'}`}
@@ -103,7 +103,7 @@ export function CaraKerjaSection() {
                                 onFocus={() => setActiveStep(idx)}
                                 onBlur={() => setActiveStep((cur) => (cur === idx ? null : cur))}
                             >
-                                <div className="relative mb-4">
+                                <div className="relative shrink-0 md:mb-4">
                                     {/* Hexagon nomor langkah */}
                                     <div className={`relative w-12 h-12 flex items-center justify-center transition-transform duration-300 ${isActive ? 'rotate-3' : ''}`}>
                                         <svg className="absolute inset-0 w-full h-full" viewBox="0 0 48 48" fill="none" aria-hidden="true">
@@ -129,8 +129,10 @@ export function CaraKerjaSection() {
                                         </span>
                                     </div>
                                 </div>
-                                <h4 className="font-bold text-slate-900 dark:text-white text-sm mb-2 font-heading">{s.title}</h4>
-                                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{stepDetails[idx]}</p>
+                                <div className="min-w-0">
+                                    <h4 className="font-bold text-slate-900 dark:text-white text-sm mb-1 md:mb-2 font-heading">{s.title}</h4>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{stepDetails[idx]}</p>
+                                </div>
                             </div>
 
                             {idx < STEPS.length - 1 && (
@@ -191,35 +193,35 @@ export function TestimoniSection() {
     ];
 
     return (
-        <main className="flex-1 max-w-7xl mx-auto px-6 py-12 flex flex-col justify-center animate-fadeIn">
+        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col justify-center animate-fadeIn">
             <SectionHeading
                 kicker="Testimoni"
                 title="Dipercaya Pengembang & Student Developer"
                 subtitle="Cerita nyata dari mereka yang mengubah ide mentah menjadi spesifikasi siap eksekusi bersama RencanaKU."
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
+            <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-6 sm:mb-10">
                 {stats.map((s) => (
-                    <div key={s.label} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 px-5 py-4 flex items-center gap-4 shadow-sm">
-                        <div className="w-11 h-11 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-[#5B4DF6] flex items-center justify-center">
+                    <div key={s.label} className="bg-white dark:bg-slate-900 rounded-xl sm:rounded-2xl border border-slate-100 dark:border-slate-800 px-2 py-3 sm:px-5 sm:py-4 flex flex-col sm:flex-row items-center gap-1.5 sm:gap-4 text-center sm:text-left shadow-sm">
+                        <div className="hidden sm:flex w-11 h-11 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-[#5B4DF6] flex items-center justify-center">
                             <span dangerouslySetInnerHTML={{ __html: testimonialStar }} />
                         </div>
                         <div className="leading-tight">
-                            <div className="text-xl font-extrabold text-slate-900 dark:text-white font-heading">
+                            <div className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white font-heading tabular-nums">
                                 {s.value}
                                 {s.suffix ? <span className="text-xs font-bold text-slate-400 ml-0.5">{s.suffix}</span> : null}
                             </div>
-                            <div className="text-[11px] text-slate-500 dark:text-slate-400">{s.label}</div>
+                            <div className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 leading-tight">{s.label}</div>
                         </div>
                     </div>
                 ))}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-6">
                 {TESTIMONIALS.map((t, i) => (
                     <div
                         key={t.name}
-                        className={`testimonial-card card-enter relative rounded-3xl border bg-white dark:bg-slate-900 p-6 shadow-sm flex flex-col transition-all duration-300 ${active === i
+                        className={`testimonial-card card-enter relative rounded-2xl sm:rounded-3xl border bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-sm flex flex-col transition-all duration-300 ${active === i
                                 ? 'border-indigo-300 dark:border-indigo-700 shadow-xl shadow-indigo-500/15 -translate-y-1'
                                 : 'border-slate-100 dark:border-slate-800 hover:border-indigo-200 dark:hover:border-indigo-800 hover:shadow-xl hover:shadow-indigo-500/10'
                             }`}
@@ -232,7 +234,7 @@ export function TestimoniSection() {
                     >
                         <div className="absolute top-5 right-5 text-6xl leading-none text-indigo-100 dark:text-indigo-950/70 font-heading select-none pointer-events-none">&ldquo;</div>
 
-                        <div className="flex items-center gap-1 mb-4 text-amber-400">
+                        <div className="flex items-center gap-1 mb-3 sm:mb-4 text-amber-400">
                             {[0, 1, 2, 3, 4].map((k) => (
                                 <span
                                     key={k}
@@ -244,10 +246,10 @@ export function TestimoniSection() {
                             <span className="ml-1.5 text-[11px] font-bold text-slate-400">5.0</span>
                         </div>
 
-                        <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6 flex-1">{t.quote}</p>
+                        <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4 sm:mb-6 flex-1">{t.quote}</p>
 
-                        <div className="flex items-center gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-                            <div className={`w-10 h-10 rounded-full bg-gradient-to-br ${t.avatarTone} text-white text-xs font-extrabold flex items-center justify-center shadow-md`}>
+                        <div className="flex items-center gap-3 pt-3 sm:pt-4 border-t border-slate-100 dark:border-slate-800">
+                            <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br ${t.avatarTone} text-white text-xs font-extrabold flex items-center justify-center shadow-md`}>
                                 {t.initials}
                             </div>
                             <div className="leading-tight">
@@ -264,15 +266,15 @@ export function TestimoniSection() {
 
 export function FaqSection() {
     return (
-        <main className="flex-1 max-w-4xl mx-auto px-6 py-12 flex flex-col justify-center animate-fadeIn">
-            <div className="text-center max-w-xl mx-auto mb-8">
-                <span className="text-xs font-bold uppercase tracking-widest text-[#5B4DF6] mb-2 block font-heading">Pertanyaan Umum</span>
-                <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white font-heading">Frequently Asked Questions</h2>
+        <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col justify-center animate-fadeIn">
+            <div className="text-center max-w-xl mx-auto mb-6 sm:mb-8">
+                <span className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-[#5B4DF6] mb-1.5 sm:mb-2 block font-heading">Pertanyaan Umum</span>
+                <h2 className="text-2xl sm:text-4xl leading-tight font-extrabold text-slate-900 dark:text-white font-heading">Frequently Asked Questions</h2>
             </div>
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
                 {FAQS.map((f) => (
-                    <div key={f.q} className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-100 dark:border-slate-800/80 shadow-sm hover:border-indigo-200 dark:hover:border-indigo-900/50 hover:shadow-md transition">
-                        <h4 className="font-bold text-slate-900 dark:text-white text-sm mb-1">{f.q}</h4>
+                    <div key={f.q} className="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-100 dark:border-slate-800/80 shadow-sm hover:border-indigo-200 dark:hover:border-indigo-900/50 hover:shadow-md transition">
+                        <h4 className="font-bold text-slate-900 dark:text-white text-[13px] sm:text-sm leading-snug mb-1">{f.q}</h4>
                         <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{f.a}</p>
                     </div>
                 ))}
@@ -290,33 +292,33 @@ const CHECKPOINTS = [
 
 export function BerandaSection({ onStart, onDemo }) {
     return (
-        <main className="flex-1 max-w-7xl mx-auto px-6 pt-6 pb-12 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-6 flex flex-col items-start gap-6">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-800 text-[#5B4DF6] dark:text-indigo-400 text-xs font-semibold tracking-wide">
+        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-6 pb-10 sm:pb-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-6 flex flex-col items-start gap-4 sm:gap-6">
+                <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-800 text-[#5B4DF6] dark:text-indigo-400 text-xs font-semibold tracking-wide">
                     <span>✨</span> Spec-first, Better Results
                 </div>
 
-                <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 dark:text-white leading-[1.18] tracking-tight font-heading">
+                <h1 className="text-[1.85rem] sm:text-5xl font-extrabold text-slate-900 dark:text-white leading-[1.18] tracking-tight font-heading">
                     Dari Ide Kasar<br />Menjadi <span className="text-[#5B4DF6]">PRD yang Siap Dieksekusi.</span>
                 </h1>
 
-                <p className="text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-lg">
+                <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-lg">
                     RencanaKU membantu kamu mengubah ide menjadi <strong>Product Requirement Document (PRD)</strong> yang terstruktur, jelas, dan bebas kontradiksi — sebelum dipakai ke AI coding agent manapun.
                 </p>
 
-                <div className="flex flex-wrap items-center gap-4 pt-2">
-                    <button onClick={onStart} className="btn-primary px-6 py-3 text-base shadow-lg shadow-indigo-500/25">
+                <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-4 w-full sm:w-auto pt-1 sm:pt-2">
+                    <button onClick={onStart} className="btn-primary justify-center px-4 sm:px-6 py-2.5 sm:py-3 text-sm sm:text-base shadow-lg shadow-indigo-500/25">
                         Mulai Gratis <span dangerouslySetInnerHTML={{ __html: arrowRight }} />
                     </button>
-                    <button onClick={onDemo} className="btn-secondary px-5 py-3 text-base flex items-center gap-2.5 border border-slate-200 dark:border-slate-800 shadow-sm bg-white dark:bg-slate-900">
+                    <button onClick={onDemo} className="btn-secondary justify-center px-4 sm:px-5 py-2.5 sm:py-3 text-sm sm:text-base flex items-center gap-2 border border-slate-200 dark:border-slate-800 shadow-sm bg-white dark:bg-slate-900">
                         <span dangerouslySetInnerHTML={{ __html: play }} /> <span>Lihat Demo</span>
                     </button>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-3 gap-x-6 pt-4 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <div className="grid grid-cols-2 gap-y-2.5 gap-x-3 sm:gap-x-6 pt-2 sm:pt-4 text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-slate-300">
                     {CHECKPOINTS.map((c) => (
-                        <div key={c} className="flex items-center gap-2">
-                            <span className="w-5 h-5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-[#5B4DF6] flex items-center justify-center font-bold">✔</span>
+                        <div key={c} className="flex items-start sm:items-center gap-2 leading-snug">
+                            <span className="w-5 h-5 shrink-0 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-[#5B4DF6] flex items-center justify-center font-bold">✔</span>
                             <span>{c}</span>
                         </div>
                     ))}
@@ -324,16 +326,16 @@ export function BerandaSection({ onStart, onDemo }) {
             </div>
 
             <div className="lg:col-span-6 relative flex items-center justify-center">
-                <div className="absolute w-80 h-80 bg-[#5B4DF6]/15 dark:bg-[#5B4DF6]/25 rounded-full blur-3xl -z-10 animate-glow" />
-                <div className="relative w-full max-w-lg px-8 sm:px-10">
-                    <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white dark:border-slate-800 bg-white dark:bg-slate-900">
+                <div className="absolute w-60 h-60 sm:w-80 sm:h-80 bg-[#5B4DF6]/15 dark:bg-[#5B4DF6]/25 rounded-full blur-3xl -z-10 animate-glow" />
+                <div className="relative w-full max-w-[18rem] sm:max-w-lg px-2 sm:px-10">
+                    <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border-4 border-white dark:border-slate-800 bg-white dark:bg-slate-900">
                         <img src="/images/hero_developer.jpg" alt="Developer RencanaKU" className="w-full h-auto object-cover block" />
                     </div>
 
                     <div className="hidden sm:block absolute -top-5 right-2 speech-bubble animate-float shadow-xl z-10">Bikin aplikasi manajemen tugas..</div>
                     <div className="hidden sm:block absolute -top-4 -left-6 speech-bubble animate-float shadow-xl z-10" style={{ animationDelay: '-2s' }}>Untuk mahasiswa...</div>
 
-                    <div className="absolute -bottom-4 right-2 bg-gradient-to-r from-indigo-500/90 to-purple-600/90 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-lg backdrop-blur-md italic z-10">"Ide besar, mulai dari sini!"</div>
+                    <div className="absolute -bottom-3 sm:-bottom-4 right-0 sm:right-2 bg-gradient-to-r from-indigo-500/90 to-purple-600/90 text-white text-[11px] sm:text-xs font-semibold px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl shadow-lg backdrop-blur-md italic z-10">"Ide besar, mulai dari sini!"</div>
                 </div>
             </div>
         </main>

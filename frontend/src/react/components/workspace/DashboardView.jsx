@@ -4,6 +4,9 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { timeAgo } from '../../utils/format.js';
 import { send } from '../../utils/icons.js';
 
+// HP: setiap bagian dashboard diberi bingkai sendiri agar terpisah jelas.
+const MOBILE_CARD = 'max-md:rounded-xl max-md:border max-md:border-slate-200 max-md:bg-white max-md:p-4 dark:max-md:border-slate-800 dark:max-md:bg-[#121624]';
+
 const STAT_BORDERS = ['', 'border-l', 'border-t lg:border-t-0 lg:border-l', 'border-t border-l lg:border-t-0'];
 
 // Harus sama dengan ProjectFlow::STAGES di backend.
@@ -78,31 +81,40 @@ export default function DashboardView() {
     };
 
     return (
-        <div className="w-full max-w-[1520px] space-y-6 sm:space-y-8">
-            <header className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-6 xl:items-end">
+        <div className="w-full max-w-[1520px] space-y-3 md:space-y-8">
+            <header className={`grid grid-cols-1 xl:grid-cols-12 gap-3 sm:gap-6 xl:items-end ${MOBILE_CARD}`}>
                 <div className="xl:col-span-6">
                     <p className="text-xs text-slate-400 first-letter:uppercase">{today}</p>
-                    <h1 className="mt-1 text-2xl sm:text-[2.5rem] leading-tight font-bold tracking-tight text-slate-900 dark:text-white font-heading">
+                    <h1 className="mt-0.5 text-xl sm:text-[2.5rem] leading-tight font-bold tracking-tight text-slate-900 dark:text-white font-heading">
                         Halo, {firstName}.
                     </h1>
-                    <p className="mt-1.5 sm:mt-2 text-[13px] sm:text-sm text-slate-500 dark:text-slate-400">{summary}</p>
+                    <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400">{summary}</p>
                 </div>
 
-                <form onSubmit={startIdea} className="xl:col-span-6 flex items-center gap-2 w-full max-w-2xl xl:max-w-none rounded-lg border border-slate-300/80 dark:border-slate-700 bg-white dark:bg-[#121624] pl-3 sm:pl-4 pr-1 sm:pr-1.5 py-1 sm:py-1.5 focus-within:border-[#5B4DF6] transition-colors">
+                <form onSubmit={startIdea} className="xl:col-span-6 flex items-center gap-2 w-full max-w-2xl xl:max-w-none rounded-lg border border-slate-300/80 dark:border-slate-700 bg-white dark:bg-[#121624] pl-3 sm:pl-4 pr-1 sm:pr-1.5 py-0.5 sm:py-1.5 max-md:bg-slate-50 dark:max-md:bg-slate-800/50 focus-within:border-[#5B4DF6] transition-colors">
                     <input
                         value={idea}
                         onChange={(e) => setIdea(e.target.value)}
                         placeholder="Punya ide baru? Ceritakan di sini…"
-                        className="flex-1 min-w-0 bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none py-1 sm:py-1.5"
+                        className="flex-1 min-w-0 bg-transparent text-[13px] sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none py-1.5"
                     />
-                    <button type="submit" disabled={!idea.trim()} className="shrink-0 inline-flex items-center gap-2 rounded-md bg-[#5B4DF6] hover:bg-[#4E3FE3] px-2.5 sm:px-3.5 py-2 text-xs font-semibold text-white transition-colors disabled:opacity-40">
+                    <button type="submit" disabled={!idea.trim()} className="shrink-0 inline-flex items-center gap-2 rounded-md bg-[#5B4DF6] hover:bg-[#4E3FE3] p-1.5 sm:px-3.5 sm:py-2 text-xs font-semibold text-white transition-colors disabled:opacity-40">
                         <span className="hidden sm:inline">Mulai</span>
                         <span className="flex items-center rotate-90" dangerouslySetInnerHTML={{ __html: send }} />
                     </button>
                 </form>
             </header>
 
-            <section className="grid grid-cols-2 lg:grid-cols-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121624]">
+            <section className="grid grid-cols-2 gap-2 md:hidden">
+                {stats.map((s, i) => (
+                    <div key={s.label} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121624] px-3.5 py-3">
+                        <div className={`text-xl font-bold tabular-nums font-heading leading-none ${i === 0 ? 'text-[#5B4DF6]' : 'text-slate-900 dark:text-white'}`}>{s.value}</div>
+                        <div className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">{s.label}</div>
+                    </div>
+                ))}
+            </section>
+
+            <section className="hidden md:grid grid-cols-2 lg:grid-cols-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121624]">
                 {stats.map((s, i) => (
                     <div key={s.label} className={`px-4 py-3.5 sm:px-5 sm:py-5 border-slate-200 dark:border-slate-800 ${STAT_BORDERS[i]}`}>
                         <div className={`text-2xl sm:text-3xl font-bold tabular-nums tracking-tight font-heading ${i === 0 ? 'text-[#5B4DF6]' : 'text-slate-900 dark:text-white'}`}>{s.value}</div>
@@ -113,17 +125,17 @@ export default function DashboardView() {
 
             {/* Alur proyek: posisi setiap proyek di 5 tahap pembuatan PRD. */}
             {total > 0 && (
-                <section>
+                <section className={MOBILE_CARD}>
                     <div className="flex items-baseline justify-between border-b border-slate-900/80 dark:border-slate-300/60 pb-2">
                         <h2 className="text-sm font-bold text-slate-900 dark:text-white font-heading">Alur proyek</h2>
-                        <span className="text-[11px] text-slate-400">Posisi tiap proyek di tahap pembuatan PRD</span>
+                        <span className="hidden sm:inline text-[11px] text-slate-400">Posisi tiap proyek di tahap pembuatan PRD</span>
                     </div>
-                    <div className="mt-4 flex lg:grid lg:grid-cols-5 gap-3 overflow-x-auto snap-x pb-1 -mx-4 px-4 sm:mx-0 sm:px-0">
+                    <div className="mt-3 md:mt-4 flex lg:grid lg:grid-cols-5 gap-2.5 md:gap-3 overflow-x-auto snap-x pb-1">
                         {STAGES.map((stage, i) => {
                             const items = byStage[stage.id] || [];
                             const last = i === STAGES.length - 1;
                             return (
-                                <div key={stage.id} className="snap-start shrink-0 w-[15rem] lg:w-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121624] p-4 flex flex-col">
+                                <div key={stage.id} className="snap-start shrink-0 w-[12.5rem] md:w-[15rem] lg:w-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-white max-md:bg-slate-50 dark:bg-[#121624] dark:max-md:bg-slate-800/40 p-3 md:p-4 flex flex-col">
                                     <div className="flex items-center justify-between gap-2">
                                         <span className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
                                             <span className="font-mono text-[11px] text-slate-400 tabular-nums">{i + 1}</span>
@@ -154,20 +166,20 @@ export default function DashboardView() {
                 </section>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10">
-                <section className="lg:col-span-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 md:gap-10">
+                <section className={`lg:col-span-8 ${MOBILE_CARD}`}>
                     <div className="flex items-baseline justify-between border-b border-slate-900/80 dark:border-slate-300/60 pb-2">
                         <h2 className="text-sm font-bold text-slate-900 dark:text-white font-heading">Proyek terbaru</h2>
                         {total > 0 && <button onClick={() => navigate('/app/projects')} className="text-xs font-medium text-slate-500 hover:text-[#5B4DF6] transition-colors">Semua proyek →</button>}
                     </div>
 
                     {recent.length > 0 ? (
-                        <ol>
+                        <ol className="max-md:[&>li:last-child>button]:border-b-0">
                             {recent.map((p, i) => (
                                 <li key={p.id}>
                                     <button
                                         onClick={() => navigate(`/app/projects/${p.id}`)}
-                                        className="group w-full grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-3 py-3 sm:py-4 border-b border-slate-200 dark:border-slate-800 text-left"
+                                        className="group w-full grid grid-cols-[1.5rem_1fr_auto] sm:grid-cols-[2rem_1fr_auto] items-baseline gap-x-2.5 sm:gap-x-3 py-3 sm:py-4 border-b border-slate-200 dark:border-slate-800 text-left"
                                     >
                                         <span className="font-mono text-[11px] text-slate-400 tabular-nums">{String(i + 1).padStart(2, '0')}</span>
                                         <span className="min-w-0">
@@ -190,8 +202,8 @@ export default function DashboardView() {
                     )}
                 </section>
 
-                <aside className="lg:col-span-4 space-y-8">
-                    <section>
+                <aside className="lg:col-span-4 space-y-3 md:space-y-8">
+                    <section className={MOBILE_CARD}>
                         <h2 className="border-b border-slate-900/80 dark:border-slate-300/60 pb-2 text-sm font-bold text-slate-900 dark:text-white font-heading">Progres PRD</h2>
                         <div className="pt-4">
                             <div className="flex items-baseline gap-1.5">
@@ -205,7 +217,7 @@ export default function DashboardView() {
                         </div>
                     </section>
 
-                    <section>
+                    <section className={MOBILE_CARD}>
                         <h2 className="border-b border-slate-900/80 dark:border-slate-300/60 pb-2 text-sm font-bold text-slate-900 dark:text-white font-heading">Lanjutkan</h2>
                         {continueProject ? (
                             <div className="pt-4">

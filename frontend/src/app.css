@@ -106,63 +106,66 @@ h1, h2, h3, h4, .font-heading {
     background: #334155;
 }
 
-/* Base Utility Classes */
-.btn-primary {
-    background: var(--brand-primary);
-    color: #FFFFFF;
-    font-weight: 600;
-    padding: 0.625rem 1.25rem;
-    border-radius: 0.75rem;
-    transition: transform 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    border: none;
-    box-shadow: 0 4px 14px 0 rgba(91, 77, 246, 0.35);
-}
-.btn-primary:hover:not(:disabled) {
-    background: var(--brand-primary-hover);
-    transform: translateY(-1px);
-    box-shadow: 0 6px 20px 0 rgba(91, 77, 246, 0.45);
-}
-.btn-primary:active:not(:disabled) {
-    transform: scale(0.97);
-}
+/* Kelas tombol dasar. Berada di layer components agar utilitas Tailwind
+   (px-*, py-*, bg-*, rounded-*) pada tombol tertentu bisa menimpanya. */
+@layer components {
+    .btn-primary {
+        background: var(--brand-primary);
+        color: #FFFFFF;
+        font-weight: 600;
+        padding: 0.625rem 1.25rem;
+        border-radius: 0.75rem;
+        transition: transform 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border: none;
+        box-shadow: 0 4px 14px 0 rgba(91, 77, 246, 0.35);
+    }
+    .btn-primary:hover:not(:disabled) {
+        background: var(--brand-primary-hover);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px 0 rgba(91, 77, 246, 0.45);
+    }
+    .btn-primary:active:not(:disabled) {
+        transform: scale(0.97);
+    }
 
-.btn-secondary {
-    background: var(--bg-surface);
-    color: var(--text-primary);
-    font-weight: 600;
-    padding: 0.625rem 1.25rem;
-    border-radius: 0.75rem;
-    border: 1px solid var(--border-color);
-    transition: transform 160ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-}
-.btn-secondary:hover:not(:disabled) {
-    background: var(--bg-surface-subtle);
-    border-color: #CBD5E1;
-}
+    .btn-secondary {
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        font-weight: 600;
+        padding: 0.625rem 1.25rem;
+        border-radius: 0.75rem;
+        border: 1px solid var(--border-color);
+        transition: transform 160ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+    .btn-secondary:hover:not(:disabled) {
+        background: var(--bg-surface-subtle);
+        border-color: #CBD5E1;
+    }
 
-.btn-ghost {
-    background: transparent;
-    color: var(--text-secondary);
-    font-weight: 600;
-    padding: 0.5rem 1rem;
-    border-radius: 0.75rem;
-    border: none;
-    transition: transform 160ms ease-out, background-color 160ms ease-out, color 160ms ease-out;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-.btn-ghost:hover {
-    background: var(--brand-light);
-    color: var(--brand-primary);
+    .btn-ghost {
+        background: transparent;
+        color: var(--text-secondary);
+        font-weight: 600;
+        padding: 0.5rem 1rem;
+        border-radius: 0.75rem;
+        border: none;
+        transition: transform 160ms ease-out, background-color 160ms ease-out, color 160ms ease-out;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .btn-ghost:hover {
+        background: var(--brand-light);
+        color: var(--brand-primary);
+    }
 }
 
 .brand-logo {
