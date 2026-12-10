@@ -37,7 +37,7 @@ function ProjectCard({ project, index }) {
     };
 
     return (
-        <div onClick={() => navigate(`/app/projects/${project.id}`)} className="h-48 bg-white dark:bg-[#121624] rounded-lg p-5 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-200 dark:hover:border-indigo-900/50 hover:shadow-md transition cursor-pointer flex flex-col justify-between group">
+        <div onClick={() => navigate(`/app/projects/${project.id}`)} className="min-h-[9rem] sm:h-48 bg-white dark:bg-[#121624] rounded-lg p-4 sm:p-5 gap-3 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-200 dark:hover:border-indigo-900/50 hover:shadow-md transition cursor-pointer flex flex-col justify-between group">
             <div>
                 <div className="flex items-start justify-between gap-3 mb-3">
                     <div className="flex items-center gap-3">
@@ -80,7 +80,7 @@ export default function ProjectsView() {
         <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white font-heading">Proyek Saya</h1>
+                    <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white font-heading">Proyek Saya</h1>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Kelola semua ide dan PRD kamu di sini.</p>
                 </div>
 
@@ -97,12 +97,12 @@ export default function ProjectsView() {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
                 {filteredProjects.map((project, idx) => (
                     <ProjectCard key={project.id} project={project} index={idx} />
                 ))}
 
-                <button onClick={() => shell.openNewProjectModal()} className="h-48 rounded-lg border-2 border-dashed border-slate-200 dark:border-slate-800 hover:border-[#5B4DF6] dark:hover:border-[#5B4DF6] hover:bg-indigo-50/50 dark:hover:bg-indigo-950/20 flex flex-col items-center justify-center p-6 text-center transition group">
+                <button onClick={() => shell.openNewProjectModal()} className="h-24 sm:h-48 rounded-lg border-2 border-dashed border-slate-200 dark:border-slate-800 hover:border-[#5B4DF6] dark:hover:border-[#5B4DF6] hover:bg-indigo-50/50 dark:hover:bg-indigo-950/20 flex flex-col items-center justify-center p-4 sm:p-6 text-center transition group">
                     <div className="w-10 h-10 rounded-full bg-indigo-50 dark:bg-indigo-950 text-[#5B4DF6] flex items-center justify-center mb-3 group-hover:scale-110 transition">
                         <span dangerouslySetInnerHTML={{ __html: plus }} />
                     </div>

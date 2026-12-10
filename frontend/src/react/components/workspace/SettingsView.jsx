@@ -7,13 +7,14 @@ import { api } from '../../utils/api.js';
 import { userProfile, palette, lock } from '../../utils/icons.js';
 
 const TABS = [
-    { id: 'profile', label: 'Profil Pengguna', icon: userProfile },
-    { id: 'preferences', label: 'Preferensi Aplikasi', icon: palette },
-    { id: 'security', label: 'Keamanan & Sandi', icon: lock },
+    { id: 'profile', label: 'Profil Pengguna', short: 'Profil', icon: userProfile },
+    { id: 'preferences', label: 'Preferensi Aplikasi', short: 'Preferensi', icon: palette },
+    { id: 'security', label: 'Keamanan & Sandi', short: 'Keamanan', icon: lock },
 ];
 
 function tabClass(active) {
-    return `w-full text-left px-4 py-2.5 rounded-xl text-xs transition ${active ? 'font-bold text-[#5B4DF6] bg-indigo-50 dark:bg-indigo-950/60' : 'font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'}`;
+    // HP: tiga tab berderet (ikon di atas label). Desktop: daftar vertikal.
+    return `w-full flex flex-col items-center justify-center gap-1 px-1.5 py-2 text-center text-[11px] md:flex-row md:justify-start md:gap-2.5 md:px-4 md:py-2.5 md:text-left md:text-xs rounded-lg md:rounded-xl transition ${active ? 'font-bold text-[#5B4DF6] bg-indigo-50 dark:bg-indigo-950/60' : 'font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'}`;
 }
 
 export default function SettingsView() {
@@ -45,30 +46,32 @@ export default function SettingsView() {
     };
 
     return (
-        <div className="space-y-8 pb-10">
+        <div className="space-y-5 sm:space-y-8 pb-10">
             <div>
                 <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white font-heading">Pengaturan Akun</h1>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Kelola preferensi dan informasi pribadi Anda di sini.</p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="space-y-1">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+                <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-white dark:bg-[#121624] border border-slate-200/80 dark:border-slate-800 md:block md:space-y-1 md:p-0 md:bg-transparent md:dark:bg-transparent md:border-0 md:self-start">
                     {TABS.map((t) => (
                         <button
                             key={t.id}
                             onClick={() => shell.setSettingsTab(t.id)}
-                            className={`${tabClass(shell.settingsTab === t.id)} flex items-center gap-2.5`}
+                            className={tabClass(shell.settingsTab === t.id)}
+                            aria-pressed={shell.settingsTab === t.id}
                         >
                             <span className="w-4 h-4 flex items-center justify-center shrink-0" dangerouslySetInnerHTML={{ __html: t.icon }} />
-                            <span>{t.label}</span>
+                            <span className="md:hidden leading-tight">{t.short}</span>
+                            <span className="hidden md:inline">{t.label}</span>
                         </button>
                     ))}
                 </div>
 
                 <div className="md:col-span-2 space-y-8">
                     {shell.settingsTab === 'profile' && (
-                        <div className="bg-white dark:bg-[#121624] border border-slate-200/80 dark:border-slate-800 rounded-lg p-6 sm:p-8">
-                            <h2 className="text-sm font-bold text-slate-900 dark:text-white mb-5 border-b border-slate-100 dark:border-slate-800 pb-3 font-heading">Informasi Profil</h2>
+                        <div className="bg-white dark:bg-[#121624] border border-slate-200/80 dark:border-slate-800 rounded-lg p-4 sm:p-8">
+                            <h2 className="text-sm font-bold text-slate-900 dark:text-white mb-4 sm:mb-5 border-b border-slate-200 dark:border-slate-800 pb-3 font-heading">Informasi Profil</h2>
                             <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); showToast('Pembaruan profil belum diimplementasikan di backend.', 'info'); }}>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
@@ -92,8 +95,8 @@ export default function SettingsView() {
                     )}
 
                     {shell.settingsTab === 'preferences' && (
-                        <div className="bg-white dark:bg-[#121624] border border-slate-200/80 dark:border-slate-800 rounded-lg p-6 sm:p-8">
-                            <h2 className="text-sm font-bold text-slate-900 dark:text-white mb-5 border-b border-slate-100 dark:border-slate-800 pb-3 font-heading">Preferensi Aplikasi</h2>
+                        <div className="bg-white dark:bg-[#121624] border border-slate-200/80 dark:border-slate-800 rounded-lg p-4 sm:p-8">
+                            <h2 className="text-sm font-bold text-slate-900 dark:text-white mb-4 sm:mb-5 border-b border-slate-200 dark:border-slate-800 pb-3 font-heading">Preferensi Aplikasi</h2>
                             <div className="space-y-6">
                                 <div className="flex items-center justify-between">
                                     <div>
@@ -122,8 +125,8 @@ export default function SettingsView() {
                     )}
 
                     {shell.settingsTab === 'security' && (
-                        <div className="bg-white dark:bg-[#121624] border border-slate-200/80 dark:border-slate-800 rounded-lg p-6 sm:p-8">
-                            <h2 className="text-sm font-bold text-slate-900 dark:text-white mb-5 border-b border-slate-100 dark:border-slate-800 pb-3 font-heading">Keamanan & Sandi</h2>
+                        <div className="bg-white dark:bg-[#121624] border border-slate-200/80 dark:border-slate-800 rounded-lg p-4 sm:p-8">
+                            <h2 className="text-sm font-bold text-slate-900 dark:text-white mb-4 sm:mb-5 border-b border-slate-200 dark:border-slate-800 pb-3 font-heading">Keamanan & Sandi</h2>
                             <form className="space-y-4" onSubmit={handlePasswordChange}>
                                 {!hasPassword && (
                                     <div className="rounded-xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50 dark:bg-indigo-950/40 p-4">

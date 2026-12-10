@@ -10,7 +10,7 @@ export default function NotificationsView() {
         <div className="space-y-6 pb-10">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
                 <div>
-                    <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white font-heading">Pusat Notifikasi</h1>
+                    <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white font-heading">Pusat Notifikasi</h1>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Pembaruan aktivitas, peringatan sistem, dan informasi terbaru.</p>
                 </div>
                 {notifications.length > 0 && (

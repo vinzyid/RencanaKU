@@ -39,7 +39,7 @@ export default function HistoryView() {
         <div className="space-y-6 pb-10">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                 <div>
-                    <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white font-heading">Riwayat Aktivitas</h1>
+                    <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white font-heading">Riwayat Aktivitas</h1>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Pantau timeline perjalanan semua draft dokumen PRD kamu.</p>
                 </div>
             </div>

@@ -70,7 +70,7 @@ export default function NewChatView() {
     return (
         <div className="min-h-[calc(100vh-10rem)] flex flex-col items-center justify-center max-w-3xl mx-auto w-full">
             <div className="text-center mb-8 space-y-3">
-                <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white font-heading">
+                <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white font-heading">
                     {firstName ? <>Hai {firstName}, mau bikin apa hari ini?</> : 'Mau bikin apa hari ini?'}
                 </h1>
                 <p className="text-sm text-slate-500 dark:text-slate-400">

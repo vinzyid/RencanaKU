@@ -3,6 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        // iPhone/iPad otomatis zoom saat mengetik di input berukuran < 16px.
+        // maximum-scale mencegahnya; iOS tetap mengizinkan pinch-zoom manual.
+        if (/iPad|iPhone|iPod/.test(navigator.userAgent)) {
+            document.querySelector('meta[name=viewport]').setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0');
+        }
+    </script>
     <title>RencanaKU — Dari Ide Kasar Menjadi PRD yang Siap Dieksekusi</title>
     <link rel="icon" type="image/png" href="/logo/Logo Revisi Abyan Suka Warna Ungu.png" />
     <link rel="preload" as="image" href="/logo/Logo Revisi Abyan Suka Warna Ungu.png" />

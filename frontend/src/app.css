@@ -457,16 +457,6 @@ h1, h2, h3, h4, .font-heading {
     50% { opacity: 0.35; }
 }
 
-/* ---- Penyesuaian layar HP ---- */
-@media (max-width: 639px) {
-    /* iOS Safari otomatis zoom bila font input < 16px; cegah agar layout tidak melompat. */
-    input:not([type='checkbox']):not([type='radio']),
-    textarea,
-    select {
-        font-size: 16px !important;
-    }
-}
-
 /* Jangan sampai ada konten yang membuat halaman bisa digeser ke samping. */
 html,
 body {

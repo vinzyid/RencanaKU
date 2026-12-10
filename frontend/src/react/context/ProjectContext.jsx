@@ -15,6 +15,9 @@ export function ProjectProvider({ children }) {
     const [validation, setValidation] = useState({ ambiguities: 0, contradictions: 0, can_finalize: false });
     const [prdStatus, setPrdStatus] = useState('idle');
     const [prdError, setPrdError] = useState(null);
+    // Pesan user yang sedang diproses AI (atau gagal diproses). Server baru
+    // memasukkannya ke thread setelah AI selesai, jadi UI menampilkannya dari sini.
+    const [pendingMessage, setPendingMessage] = useState(null);
     const [isAiTyping, setIsAiTyping] = useState(false);
     const [activeDocTab, setActiveDocTab] = useState('preview');
     const pollRef = useRef(null);
@@ -52,6 +55,7 @@ export function ProjectProvider({ children }) {
         setValidation(data.validation || { ambiguities: 0, contradictions: 0, can_finalize: false });
         setPrdStatus(data.prd_status || data.project?.prd_status || 'idle');
         setPrdError(data.prd_error || null);
+        setPendingMessage(data.pending_message || null);
     }, []);
 
     const resetProjectState = useCallback(() => {
@@ -63,6 +67,7 @@ export function ProjectProvider({ children }) {
         setValidation({ ambiguities: 0, contradictions: 0, can_finalize: false });
         setPrdStatus('idle');
         setPrdError(null);
+        setPendingMessage(null);
         setIsAiTyping(false);
         setActiveDocTab('preview');
         if (pollRef.current) clearInterval(pollRef.current);
@@ -76,7 +81,9 @@ export function ProjectProvider({ children }) {
 
     const pollProjectUntilIdle = useCallback(async (projectId) => {
         const intervalMs = 2000;
-        const maxMs = 5 * 60 * 1000;
+        // Sedikit di atas batas job di server (300 detik), supaya status akhir
+        // (berhasil/gagal) dari worker selalu sempat terbaca.
+        const maxMs = 6 * 60 * 1000;
         const startedAt = Date.now();
 
         while (Date.now() - startedAt < maxMs) {
@@ -87,25 +94,35 @@ export function ProjectProvider({ children }) {
                 const data = await api(`/projects/${projectId}`, { silent: true });
                 applyProjectPayload(data);
                 if ((data.prd_status || data.project?.prd_status) !== 'processing') {
-                    if (data.prd_error) {
-                        // biarkan pemanggil menampilkan alert
-                        return data.prd_error;
-                    }
-                    return null;
+                    return data.prd_error || null;
                 }
             } catch {
                 // retry sampai timeout
             }
         }
-        return null;
+        return 'Proses masih berjalan lebih lama dari biasanya. Muat ulang halaman ini beberapa saat lagi.';
     }, [applyProjectPayload]);
+
+    // Dipakai saat membuka proyek yang masih diproses (mis. setelah refresh).
+    const resumeIfProcessing = useCallback(async (data, projectId) => {
+        if ((data?.prd_status || data?.project?.prd_status) !== 'processing') return null;
+        setIsAiTyping(true);
+        try {
+            const err = await pollProjectUntilIdle(projectId);
+            if (err) setPrdError(err);
+            return err;
+        } finally {
+            setIsAiTyping(false);
+        }
+    }, [pollProjectUntilIdle]);
 
     const sendMessage = useCallback(async (content, projectIdOverride = null) => {
         if (!content) return;
         const projectId = projectIdOverride || project?.id;
         if (!projectId) return;
 
-        setMessages((prev) => [...prev, { id: `tmp-${Date.now()}`, sender: 'user', content, created_at: new Date().toISOString() }]);
+        setPendingMessage(content);
+        setPrdError(null);
         setIsAiTyping(true);
 
         try {
@@ -113,12 +130,15 @@ export function ProjectProvider({ children }) {
             applyProjectPayload(data);
             if ((data.prd_status || data.project?.prd_status) === 'processing') {
                 const err = await pollProjectUntilIdle(projectId);
-                if (err) window.alert(err);
+                if (err) setPrdError(err);
+                return err;
             }
             return null;
         } catch (err) {
-            setMessages((prev) => prev.filter((m) => !String(m.id).startsWith('tmp-')));
-            throw err;
+            // Pesan tetap ditampilkan sebagai bubble gagal agar bisa dikirim ulang.
+            setPendingMessage(content);
+            setPrdError(err.message || 'Pesan gagal terkirim. Coba kirim ulang.');
+            return err.message;
         } finally {
             setIsAiTyping(false);
         }
@@ -137,10 +157,10 @@ export function ProjectProvider({ children }) {
     }, [applyProjectPayload]);
 
     const value = {
-        project, messages, prd, diff, stage, validation, prdStatus, prdError, isAiTyping, activeDocTab,
+        project, messages, prd, diff, stage, validation, prdStatus, prdError, pendingMessage, isAiTyping, activeDocTab,
         models, model, setModel,
         setActiveDocTab, applyProjectPayload, resetProjectState, openProject,
-        pollProjectUntilIdle, sendMessage, finalize, createProject, setIsAiTyping, setProject, setPrd, setValidation, setStage,
+        pollProjectUntilIdle, resumeIfProcessing, sendMessage, finalize, createProject, setIsAiTyping, setProject, setPrd, setValidation, setStage,
     };
 
     return <ProjectContext.Provider value={value}>{children}</ProjectContext.Provider>;

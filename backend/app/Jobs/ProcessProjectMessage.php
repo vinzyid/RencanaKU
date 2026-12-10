@@ -52,6 +52,7 @@ class ProcessProjectMessage implements ShouldQueue
             $project->forceFill([
                 'prd_status' => 'idle',
                 'prd_error' => null,
+                'pending_message' => null,
             ])->save();
         } catch (\Throwable $e) {
             Log::error('[ProcessProjectMessage] gagal memproses pesan', [

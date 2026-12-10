@@ -72,6 +72,27 @@ function TypingIndicator() {
 // Harus sama dengan ApiController::SKIP_CHIP di backend.
 const SKIP_CHIP = 'Lewati, langsung buat PRD';
 
+// Bubble pesan user yang belum masuk thread resmi: sedang diproses AI, atau
+// gagal diproses sehingga bisa dikirim ulang tanpa mengetik lagi.
+function PendingBubble({ content, failed, error, onRetry, onEdit }) {
+    return (
+        <div className="flex justify-end">
+            <div className="space-y-1.5 max-w-[85%] sm:max-w-lg min-w-0">
+                <div className={`chat-bubble-user p-3 sm:p-4 text-[13px] sm:text-sm leading-relaxed break-words ${failed ? 'opacity-70' : ''}`} dangerouslySetInnerHTML={{ __html: nl2br(content) }} />
+                {failed ? (
+                    <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 px-1 text-[11px]">
+                        <span className="text-red-500">{error || 'Gagal diproses.'}</span>
+                        <button onClick={onRetry} className="font-bold text-[#5B4DF6] hover:underline">Kirim ulang</button>
+                        <button onClick={onEdit} className="font-semibold text-slate-500 hover:underline">Ubah</button>
+                    </div>
+                ) : (
+                    <div className="text-[10px] text-slate-400 text-right px-1">Terkirim · sedang diproses</div>
+                )}
+            </div>
+        </div>
+    );
+}
+
 function ChatThread({ messages, onChip }) {
     if (!messages.length) {
         return (
@@ -135,7 +156,7 @@ export default function ProjectView() {
     const { refreshProjects } = useAuth();
     const { showToast } = useToast();
     const project = useProject();
-    const { project: current, messages, stage, prd, validation, isAiTyping, sendMessage, openProject, resetProjectState, finalize, pollProjectUntilIdle } = project;
+    const { project: current, messages, stage, prd, validation, isAiTyping, sendMessage, openProject, resetProjectState, finalize, pollProjectUntilIdle, resumeIfProcessing, pendingMessage, prdError, prdStatus } = project;
 
     const [input, setInput] = useState('');
     const [error, setError] = useState('');
@@ -155,21 +176,17 @@ export default function ProjectView() {
             sentInitialRef.current = id;
             navigate(location.pathname, { replace: true, state: null });
             (async () => {
-                try {
-                    await sendMessage(initialMessage, id);
-                } catch (err) {
-                    setError(err.message);
-                    openProject(id).catch(() => {});
-                } finally {
-                    refreshProjects().catch(() => {});
-                }
+                await sendMessage(initialMessage, id);
+                refreshProjects().catch(() => {});
             })();
             return undefined;
         }
 
         (async () => {
             try {
-                await openProject(id);
+                const data = await openProject(id);
+                // Masih diproses (mis. halaman di-refresh): lanjutkan pantau statusnya.
+                if (!cancelled) await resumeIfProcessing(data, id);
             } catch (err) {
                 if (!cancelled) showToast(err.message, 'error');
             }
@@ -180,7 +197,7 @@ export default function ProjectView() {
 
     useEffect(() => {
         if (threadRef.current) threadRef.current.scrollTop = threadRef.current.scrollHeight;
-    }, [messages, isAiTyping]);
+    }, [messages, isAiTyping, pendingMessage, prdError]);
 
     if (!current) {
         return (
@@ -194,12 +211,8 @@ export default function ProjectView() {
         const value = content.trim();
         if (!value) return;
         setError('');
-        try {
-            await sendMessage(value);
-            refreshProjects().catch(() => {});
-        } catch (err) {
-            setError(err.message);
-        }
+        await sendMessage(value);
+        refreshProjects().catch(() => {});
     };
 
     const handleSubmit = (e) => {
@@ -279,6 +292,15 @@ export default function ProjectView() {
 
                 <div ref={threadRef} className="flex-1 px-3 py-4 sm:p-6 overflow-y-auto overscroll-contain space-y-4 sm:space-y-6">
                     <ChatThread messages={messages} onChip={handleChip} />
+                    {pendingMessage && (
+                        <PendingBubble
+                            content={pendingMessage}
+                            failed={!isAiTyping && prdStatus !== 'processing' && !!prdError}
+                            error={prdError}
+                            onRetry={() => handleSend(pendingMessage)}
+                            onEdit={() => setInput(pendingMessage)}
+                        />
+                    )}
                     {isAiTyping && <TypingIndicator />}
                 </div>
 

@@ -876,6 +876,7 @@ class ApiController extends Controller
         $project->forceFill([
             'prd_status' => 'processing',
             'prd_error' => null,
+            'pending_message' => $content,
         ])->save();
 
         ProcessProjectMessage::dispatch($project->id, $content, $model);
@@ -908,6 +909,8 @@ class ApiController extends Controller
             ],
             'prd_status' => $project->prd_status ?? 'idle',
             'prd_error' => $project->prd_error,
+            // Pesan yang sedang/gagal diproses; belum masuk thread resmi.
+            'pending_message' => $project->pending_message,
         ];
     }
 

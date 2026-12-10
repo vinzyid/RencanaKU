@@ -52,25 +52,25 @@ export default function DashboardView() {
     };
 
     return (
-        <div className="max-w-6xl space-y-10">
-            <header className="space-y-6">
+        <div className="max-w-6xl space-y-6 sm:space-y-10">
+            <header className="space-y-4 sm:space-y-6">
                 <div>
                     <p className="text-xs text-slate-400 first-letter:uppercase">{today}</p>
-                    <h1 className="mt-1.5 text-3xl sm:text-[2.5rem] leading-tight font-bold tracking-tight text-slate-900 dark:text-white font-heading">
+                    <h1 className="mt-1 text-2xl sm:text-[2.5rem] leading-tight font-bold tracking-tight text-slate-900 dark:text-white font-heading">
                         Halo, {firstName}.
                     </h1>
-                    <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{summary}</p>
+                    <p className="mt-1.5 sm:mt-2 text-[13px] sm:text-sm text-slate-500 dark:text-slate-400">{summary}</p>
                 </div>
 
-                <form onSubmit={startIdea} className="flex items-center gap-2 max-w-2xl rounded-lg border border-slate-300/80 dark:border-slate-700 bg-white dark:bg-[#121624] pl-4 pr-1.5 py-1.5 focus-within:border-[#5B4DF6] transition">
+                <form onSubmit={startIdea} className="flex items-center gap-2 max-w-2xl rounded-lg border border-slate-300/80 dark:border-slate-700 bg-white dark:bg-[#121624] pl-3 sm:pl-4 pr-1 sm:pr-1.5 py-1 sm:py-1.5 focus-within:border-[#5B4DF6] transition">
                     <input
                         value={idea}
                         onChange={(e) => setIdea(e.target.value)}
-                        placeholder="Punya ide baru? Ceritakan singkat di sini…"
-                        className="flex-1 min-w-0 bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none py-1.5"
+                        placeholder="Punya ide baru? Ceritakan di sini…"
+                        className="flex-1 min-w-0 bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none py-1 sm:py-1.5"
                     />
-                    <button type="submit" disabled={!idea.trim()} className="shrink-0 inline-flex items-center gap-2 rounded-md bg-[#5B4DF6] hover:bg-[#4E3FE3] px-3.5 py-2 text-xs font-semibold text-white transition disabled:opacity-40">
-                        <span>Mulai</span>
+                    <button type="submit" disabled={!idea.trim()} className="shrink-0 inline-flex items-center gap-2 rounded-md bg-[#5B4DF6] hover:bg-[#4E3FE3] px-2.5 sm:px-3.5 py-2 text-xs font-semibold text-white transition disabled:opacity-40">
+                        <span className="hidden sm:inline">Mulai</span>
                         <span className="flex items-center rotate-90" dangerouslySetInnerHTML={{ __html: send }} />
                     </button>
                 </form>
@@ -78,14 +78,14 @@ export default function DashboardView() {
 
             <section className="grid grid-cols-2 lg:grid-cols-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121624]">
                 {stats.map((s, i) => (
-                    <div key={s.label} className={`px-5 py-5 border-slate-200 dark:border-slate-800 ${STAT_BORDERS[i]}`}>
-                        <div className={`text-3xl font-bold tabular-nums tracking-tight font-heading ${i === 0 ? 'text-[#5B4DF6]' : 'text-slate-900 dark:text-white'}`}>{s.value}</div>
+                    <div key={s.label} className={`px-4 py-3.5 sm:px-5 sm:py-5 border-slate-200 dark:border-slate-800 ${STAT_BORDERS[i]}`}>
+                        <div className={`text-2xl sm:text-3xl font-bold tabular-nums tracking-tight font-heading ${i === 0 ? 'text-[#5B4DF6]' : 'text-slate-900 dark:text-white'}`}>{s.value}</div>
                         <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">{s.label}</div>
                     </div>
                 ))}
             </section>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 sm:gap-10">
                 <section className="lg:col-span-2">
                     <div className="flex items-baseline justify-between border-b border-slate-900/80 dark:border-slate-300/60 pb-2">
                         <h2 className="text-sm font-bold text-slate-900 dark:text-white font-heading">Proyek terbaru</h2>
@@ -98,7 +98,7 @@ export default function DashboardView() {
                                 <li key={p.id}>
                                     <button
                                         onClick={() => navigate(`/app/projects/${p.id}`)}
-                                        className="group w-full grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-3 py-4 border-b border-slate-200 dark:border-slate-800 text-left"
+                                        className="group w-full grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-3 py-3 sm:py-4 border-b border-slate-200 dark:border-slate-800 text-left"
                                     >
                                         <span className="font-mono text-[11px] text-slate-400 tabular-nums">{String(i + 1).padStart(2, '0')}</span>
                                         <span className="min-w-0">

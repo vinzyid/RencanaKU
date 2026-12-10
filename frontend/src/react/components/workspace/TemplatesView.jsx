@@ -29,24 +29,24 @@ export default function TemplatesView() {
     const shell = useShell();
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-4 sm:space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white font-heading">Template RencanaKU</h1>
+                    <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white font-heading">Template RencanaKU</h1>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Pilih template awal untuk mempercepat pembuatan draft PRD.</p>
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
                 {TEMPLATES.map((tpl) => (
-                    <div key={tpl.title} className="bg-white dark:bg-[#121624] border border-slate-200/80 dark:border-slate-800 rounded-lg p-6 hover:shadow-md hover:border-[#5B4DF6] dark:hover:border-[#5B4DF6] transition flex flex-col justify-between group">
+                    <div key={tpl.title} className="bg-white dark:bg-[#121624] border border-slate-200/80 dark:border-slate-800 rounded-lg p-3.5 sm:p-6 hover:shadow-md hover:border-[#5B4DF6] dark:hover:border-[#5B4DF6] transition flex flex-col justify-between group">
                         <div>
-                            <div className="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-[#5B4DF6] [&_svg]:group-hover:text-white transition duration-300" dangerouslySetInnerHTML={{ __html: tpl.icon }} />
-                            <h3 className="font-bold text-sm text-slate-900 dark:text-white mb-2 font-heading group-hover:text-[#5B4DF6] transition">{tpl.title}</h3>
-                            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">{tpl.desc}</p>
+                            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 flex items-center justify-center mb-3 sm:mb-4 group-hover:scale-110 group-hover:bg-[#5B4DF6] [&_svg]:group-hover:text-white transition duration-300" dangerouslySetInnerHTML={{ __html: tpl.icon }} />
+                            <h3 className="font-bold text-[13px] sm:text-sm leading-snug text-slate-900 dark:text-white mb-1.5 sm:mb-2 font-heading group-hover:text-[#5B4DF6] transition">{tpl.title}</h3>
+                            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-3 sm:mb-4 line-clamp-3 sm:line-clamp-none">{tpl.desc}</p>
                         </div>
-                        <button onClick={() => shell.openNewProjectModal(tpl.prompt)} className="w-full py-2.5 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 group-hover:bg-[#5B4DF6] group-hover:text-white group-hover:border-[#5B4DF6] transition shadow-xs">
-                            Gunakan Template Ini
+                        <button onClick={() => shell.openNewProjectModal(tpl.prompt)} className="w-full py-2 sm:py-2.5 text-[11px] sm:text-xs font-bold rounded-lg sm:rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 group-hover:bg-[#5B4DF6] group-hover:text-white group-hover:border-[#5B4DF6] transition shadow-xs">
+                            <span className="sm:hidden">Gunakan</span><span className="hidden sm:inline">Gunakan Template Ini</span>
                         </button>
                     </div>
                 ))}
