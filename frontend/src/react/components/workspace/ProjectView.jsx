@@ -10,7 +10,10 @@ import { chevronLeft, paperclip, send, fileMd, check, spinner } from '../../util
 function Stepper({ stage }) {
     const currentIndex = STEPS.findIndex((s) => s.id === stage);
 
+    const activeStep = STEPS[currentIndex];
+
     return (
+        <>
         <div className="flex items-center justify-between relative">
             {STEPS.map((step, idx) => {
                 const isCompleted = idx < currentIndex;
@@ -24,7 +27,7 @@ function Stepper({ stage }) {
                 return (
                     <div key={step.id} className="contents">
                         <div className="flex items-center gap-3 z-10">
-                            <div className={`w-8 h-8 rounded-full ${circleClass} flex items-center justify-center font-bold text-xs transition-all`}>
+                            <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full ${circleClass} flex items-center justify-center font-bold text-xs transition-all`}>
                                 {isCompleted ? '✓' : step.num}
                             </div>
                             <div className="hidden md:block">
@@ -33,20 +36,26 @@ function Stepper({ stage }) {
                             </div>
                         </div>
                         {idx < STEPS.length - 1 && (
-                            <div className={`flex-1 h-[2px] mx-2 sm:mx-4 ${idx < currentIndex ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-800'} transition-all`} />
+                            <div className={`flex-1 h-[2px] mx-1.5 sm:mx-4 ${idx < currentIndex ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-800'} transition-all`} />
                         )}
                     </div>
                 );
             })}
         </div>
+        {activeStep && (
+            <div className="md:hidden mt-2.5 text-[11px] text-slate-500 dark:text-slate-400">
+                Langkah {currentIndex + 1} dari {STEPS.length}: <span className="font-semibold text-[#5B4DF6]">{activeStep.title}</span> · {activeStep.sub}
+            </div>
+        )}
+        </>
     );
 }
 
 function TypingIndicator() {
     return (
-        <div className="flex items-start gap-3.5">
-            <div className="w-8 h-8 rounded-full bg-[#5B4DF6] text-white flex items-center justify-center font-bold text-xs shrink-0">R</div>
-            <div className="chat-bubble-ai p-4 space-y-2">
+        <div className="flex items-start gap-2.5 sm:gap-3.5">
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#5B4DF6] text-white flex items-center justify-center font-bold text-xs shrink-0">R</div>
+            <div className="chat-bubble-ai p-3 sm:p-4 space-y-2">
                 <div className="text-xs text-slate-500 dark:text-slate-400 font-medium flex items-center gap-2">
                     <span>RencanaKU sedang memproses ide kamu...</span>
                 </div>
@@ -87,8 +96,8 @@ function ChatThread({ messages, onChip }) {
         if (isUser) {
             return (
                 <div key={message.id || i} className="flex justify-end">
-                    <div className="space-y-1.5 max-w-lg">
-                        <div className="chat-bubble-user p-4 text-xs sm:text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: nl2br(message.content) }} />
+                    <div className="space-y-1.5 max-w-[85%] sm:max-w-lg min-w-0">
+                        <div className="chat-bubble-user p-3 sm:p-4 text-[13px] sm:text-sm leading-relaxed break-words" dangerouslySetInnerHTML={{ __html: nl2br(message.content) }} />
                         <div className="text-[10px] text-slate-400 text-right px-1">Terkirim</div>
                     </div>
                 </div>
@@ -96,10 +105,10 @@ function ChatThread({ messages, onChip }) {
         }
 
         return (
-            <div key={message.id || i} className="flex items-start gap-3.5">
-                <div className="w-8 h-8 rounded-full bg-[#5B4DF6] text-white flex items-center justify-center font-bold text-xs shrink-0">R</div>
-                <div className="space-y-3 max-w-xl">
-                    <div className="chat-bubble-ai p-4 text-xs sm:text-sm leading-relaxed space-y-2">
+            <div key={message.id || i} className="flex items-start gap-2.5 sm:gap-3.5">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#5B4DF6] text-white flex items-center justify-center font-bold text-xs shrink-0">R</div>
+                <div className="space-y-2 sm:space-y-3 max-w-xl min-w-0">
+                    <div className="chat-bubble-ai p-3 sm:p-4 text-[13px] sm:text-sm leading-relaxed space-y-2 break-words">
                         <div dangerouslySetInnerHTML={{ __html: nl2br(message.content) }} />
                         {chips.length > 0 && (
                             <div className="pt-2 flex flex-wrap gap-2">
@@ -230,54 +239,55 @@ export default function ProjectView() {
     };
 
     return (
-        <div className="space-y-6 max-w-5xl mx-auto">
-            <div className="bg-white dark:bg-[#121624] p-4 sm:p-6 rounded-lg border border-slate-200/80 dark:border-slate-800">
+        <div className="space-y-3 sm:space-y-6 max-w-5xl mx-auto">
+            <div className="bg-white dark:bg-[#121624] p-3 sm:p-6 rounded-lg border border-slate-200/80 dark:border-slate-800">
                 <Stepper stage={stage} />
             </div>
 
-            <div className="bg-white dark:bg-[#121624] rounded-lg border border-slate-200/80 dark:border-slate-800 flex flex-col h-[650px] overflow-hidden">
-                <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <button onClick={handleBack} className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            {/* Di HP tinggi kartu chat mengikuti layar (dikurangi header + stepper). */}
+            <div className="bg-white dark:bg-[#121624] rounded-lg border border-slate-200/80 dark:border-slate-800 flex flex-col h-[calc(100dvh-12.5rem)] min-h-[26rem] sm:h-[650px] overflow-hidden">
+                <div className="px-2 py-2.5 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
+                        <button onClick={handleBack} className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0" aria-label="Kembali">
                             <span dangerouslySetInnerHTML={{ __html: chevronLeft }} />
                         </button>
-                        <div>
-                            <h2 className="text-base font-bold text-slate-900 dark:text-white font-heading">{current.title}</h2>
+                        <div className="min-w-0">
+                            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-heading truncate" title={current.title}>{current.title}</h2>
                             <span className="text-[11px] font-semibold text-[#5B4DF6]">{stageLabel(stage)}</span>
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                         {!isFinalized && canFinalize && (
                             <button
                                 onClick={handleFinalize}
                                 disabled={isFinalizing}
-                                className="btn-primary text-[11px] px-3.5 py-1.5 font-bold flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 border-emerald-500 shadow-emerald-500/25 dark:bg-emerald-600 dark:hover:bg-emerald-700 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                                className="btn-primary text-[11px] px-2.5 sm:px-3.5 py-1.5 font-bold flex items-center gap-1.5 sm:gap-2 bg-emerald-500 hover:bg-emerald-600 border-emerald-500 shadow-emerald-500/25 dark:bg-emerald-600 dark:hover:bg-emerald-700 transition disabled:opacity-60 disabled:cursor-not-allowed"
                             >
                                 <span className="w-4 h-4 flex items-center justify-center shrink-0" dangerouslySetInnerHTML={{ __html: isFinalizing ? spinner : check }} />
-                                <span>{isFinalizing ? 'Memproses...' : 'Finalisasi PRD'}</span>
+                                <span>{isFinalizing ? 'Memproses...' : <>Finalisasi<span className="hidden sm:inline"> PRD</span></>}</span>
                             </button>
                         )}
                         {prd && (
-                            <button onClick={() => navigate(`/app/projects/${id}/documentation`)} className="btn-secondary text-xs px-3.5 py-1.5 font-bold flex items-center gap-2">
+                            <button onClick={() => navigate(`/app/projects/${id}/documentation`)} className="btn-secondary text-xs px-2.5 sm:px-3.5 py-1.5 font-bold flex items-center gap-1.5 sm:gap-2" title="Lihat Dokumen PRD">
                                 <span className="w-4 h-4 flex items-center justify-center shrink-0" dangerouslySetInnerHTML={{ __html: fileMd }} />
-                                <span>Lihat Dokumen PRD</span>
+                                <span><span className="hidden sm:inline">Lihat Dokumen </span>PRD</span>
                             </button>
                         )}
                     </div>
                 </div>
 
-                <div ref={threadRef} className="flex-1 p-6 overflow-y-auto space-y-6">
+                <div ref={threadRef} className="flex-1 px-3 py-4 sm:p-6 overflow-y-auto overscroll-contain space-y-4 sm:space-y-6">
                     <ChatThread messages={messages} onChip={handleChip} />
                     {isAiTyping && <TypingIndicator />}
                 </div>
 
-                <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30">
-                    <div className="mb-2 flex items-center gap-2">
-                        <span className="text-[11px] text-slate-400 font-medium">Model AI</span>
+                <div className="p-2.5 sm:p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30">
+                    <div className="mb-2 flex items-center gap-2 min-w-0">
+                        <span className="text-[11px] text-slate-400 font-medium shrink-0">Model AI</span>
                         <ModelPicker disabled={isAiTyping} />
                     </div>
-                    <form onSubmit={handleSubmit} className="flex items-center gap-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-2.5 focus-within:ring-2 focus-within:ring-[#5B4DF6]">
+                    <form onSubmit={handleSubmit} className="flex items-center gap-2 sm:gap-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg pl-2.5 pr-2 sm:px-4 py-2 sm:py-2.5 focus-within:ring-2 focus-within:ring-[#5B4DF6]">
                         <button type="button" onClick={() => showToast('Upload lampiran akan segera hadir. 🚧', 'info')} className="p-1"><span dangerouslySetInnerHTML={{ __html: paperclip }} /></button>
                         <textarea
                             rows={1}

@@ -6,7 +6,8 @@ import { useShell } from '../../context/ShellContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { api } from '../../utils/api.js';
 import { initialsOf } from '../../utils/format.js';
-import { brandLogo, plus, search, sun, moon, bell, spinner, logout as logoutIcon, navHome, navDashboard, navProjects, navTemplates, navHistory, navSettings, crown, bellOff } from '../../utils/icons.js';
+import { brandLogo, plus, search, sun, moon, bell, spinner, logout as logoutIcon, navHome, navDashboard, navProjects, navTemplates, navHistory, navSettings, crown, bellOff, menu, close as closeIcon } from '../../utils/icons.js';
+import { useMobileNav } from '../../hooks/useMobileNav.js';
 import ExportModal from '../modals/ExportModal.jsx';
 
 const NAV_ITEMS = [
@@ -35,6 +36,7 @@ export default function WorkspaceLayout() {
     const navigate = useNavigate();
     const location = useLocation();
     const [loggingOut, setLoggingOut] = useState(false);
+    const mobileNav = useMobileNav();
 
     const userName = user?.name || 'Pengguna';
     const userEmail = user?.email || '';
@@ -74,11 +76,23 @@ export default function WorkspaceLayout() {
 
     return (
         <div className="min-h-screen bg-[#F8F9FD] dark:bg-[#0B0D14] text-slate-800 dark:text-slate-100 flex flex-col md:flex-row transition-colors">
-            <aside className="w-full md:w-60 bg-white dark:bg-[#10131F] border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800 flex flex-col shrink-0 md:h-screen md:sticky md:top-0">
-                <div className="px-4 pt-5 pb-4">
+            {/* Latar gelap di belakang menu geser (HP saja). */}
+            <div
+                onClick={mobileNav.close}
+                aria-hidden="true"
+                className={`fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[2px] transition-opacity md:hidden ${mobileNav.open ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+            />
+            <aside
+                id="workspace-nav"
+                className={`fixed inset-y-0 left-0 z-50 w-[17rem] max-w-[85vw] h-[100dvh] overflow-y-auto shadow-2xl transition-transform duration-200 ease-out ${mobileNav.open ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0 md:shadow-none md:overflow-visible md:w-60 md:sticky md:top-0 md:h-screen bg-white dark:bg-[#10131F] md:border-r border-slate-200 dark:border-slate-800 flex flex-col shrink-0`}
+            >
+                <div className="px-4 pt-5 pb-4 flex items-center justify-between">
                     <button onClick={() => navigate('/')} className="flex items-center gap-2.5" title="Kembali ke Beranda">
                         <span dangerouslySetInnerHTML={{ __html: brandLogo }} />
                         <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white font-heading">RencanaKU</span>
+                    </button>
+                    <button onClick={mobileNav.close} className="md:hidden -mr-1 p-2 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Tutup menu">
+                        <span className="flex items-center" dangerouslySetInnerHTML={{ __html: closeIcon }} />
                     </button>
                 </div>
 
@@ -127,7 +141,7 @@ export default function WorkspaceLayout() {
                     {recentProjects.length === 0 ? (
                         <p className="px-3 text-[11px] text-slate-400 leading-relaxed">Belum ada. Mulai dari tombol Proyek baru.</p>
                     ) : (
-                        <ul className="overflow-y-auto max-h-60 md:max-h-none md:flex-1 -mr-1 pr-1">
+                        <ul className="overflow-y-auto flex-1 min-h-[6rem] -mr-1 pr-1">
                             {recentProjects.map((p) => {
                                 const active = activeProjectId === String(p.id);
                                 return (
@@ -175,16 +189,25 @@ export default function WorkspaceLayout() {
             </aside>
 
             <main className="flex-1 flex flex-col min-w-0">
-                <header className="h-14 px-6 sm:px-10 border-b border-slate-200 dark:border-slate-800 bg-[#F8F9FD]/85 dark:bg-[#0B0D14]/85 backdrop-blur sticky top-0 z-20 flex items-center justify-between gap-4">
-                    <div className="min-w-0 flex items-center gap-2 text-[13px]">
-                        <span className="text-slate-400">Workspace</span>
-                        <span className="text-slate-300 dark:text-slate-700">/</span>
+                <header className="h-14 pl-2 pr-2 sm:px-10 border-b border-slate-200 dark:border-slate-800 bg-[#F8F9FD]/85 dark:bg-[#0B0D14]/85 backdrop-blur sticky top-0 z-30 flex items-center justify-between gap-2 sm:gap-4">
+                    <div className="min-w-0 flex items-center gap-1.5 sm:gap-2 text-[13px]">
+                        <button
+                            onClick={mobileNav.toggle}
+                            className="md:hidden p-2 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0"
+                            aria-label="Buka menu"
+                            aria-controls="workspace-nav"
+                            aria-expanded={mobileNav.open}
+                        >
+                            <span className="flex items-center" dangerouslySetInnerHTML={{ __html: menu }} />
+                        </button>
+                        <span className="hidden sm:inline text-slate-400">Workspace</span>
+                        <span className="hidden sm:inline text-slate-300 dark:text-slate-700">/</span>
                         <span className="font-semibold text-slate-900 dark:text-white truncate">
                             {activeProject ? activeProject.title : PAGE_LABELS[activeKey] || 'Dashboard'}
                         </span>
                     </div>
 
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
                         <button onClick={() => navigate('/')} className="p-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Beranda" aria-label="Beranda">
                             <span className="flex items-center" dangerouslySetInnerHTML={{ __html: navHome }} />
                         </button>
@@ -230,7 +253,7 @@ export default function WorkspaceLayout() {
                     </div>
                 </header>
 
-                <div className="flex-1 px-4 py-6 sm:px-10 sm:py-8">
+                <div className="flex-1 min-w-0 px-4 py-5 sm:px-10 sm:py-8">
                     <Outlet />
                 </div>
             </main>

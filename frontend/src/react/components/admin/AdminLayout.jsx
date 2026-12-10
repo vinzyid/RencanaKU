@@ -4,7 +4,8 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useTheme } from '../../context/ThemeContext.jsx';
 import { initialsOf } from '../../utils/format.js';
 import { api } from '../../utils/api.js';
-import { brandLogo, sun, moon, spinner, logout as logoutIcon, navHome } from '../../utils/icons.js';
+import { brandLogo, sun, moon, spinner, logout as logoutIcon, navHome, menu, close as closeIcon } from '../../utils/icons.js';
+import { useMobileNav } from '../../hooks/useMobileNav.js';
 
 function NavIcon({ name }) {
     const common = {
@@ -69,6 +70,7 @@ export default function AdminLayout() {
     const navigate = useNavigate();
     const location = useLocation();
     const [busy, setBusy] = useState(false);
+    const mobileNav = useMobileNav();
 
     const handleLogout = async () => {
         setBusy(true);
@@ -81,14 +83,25 @@ export default function AdminLayout() {
 
     return (
         <div className="flex min-h-screen flex-col bg-[#F8F9FD] text-slate-800 transition-colors dark:bg-[#0B0D14] dark:text-slate-100 md:flex-row">
-            <aside className="flex w-full shrink-0 flex-col border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-[#10131F] md:h-screen md:w-60 md:sticky md:top-0 md:border-b-0 md:border-r">
-                <div className="px-4 pt-5 pb-4">
+            <div
+                onClick={mobileNav.close}
+                aria-hidden="true"
+                className={`fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[2px] transition-opacity md:hidden ${mobileNav.open ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+            />
+            <aside
+                id="admin-nav"
+                className={`fixed inset-y-0 left-0 z-50 flex h-[100dvh] w-[17rem] max-w-[85vw] shrink-0 flex-col overflow-y-auto border-slate-200 bg-white shadow-2xl transition-transform duration-200 ease-out dark:border-slate-800 dark:bg-[#10131F] ${mobileNav.open ? 'translate-x-0' : '-translate-x-full'} md:sticky md:top-0 md:h-screen md:w-60 md:translate-x-0 md:border-r md:shadow-none`}
+            >
+                <div className="flex items-center justify-between px-4 pt-5 pb-4">
                     <button onClick={() => navigate('/')} className="flex items-center gap-2.5 text-left" title="Kembali ke Beranda">
                         <span dangerouslySetInnerHTML={{ __html: brandLogo }} />
                         <span className="leading-tight">
                             <span className="block text-lg font-bold tracking-tight text-slate-900 dark:text-white font-heading">RencanaKU</span>
                             <span className="block text-[11px] text-slate-400">Panel admin</span>
                         </span>
+                    </button>
+                    <button onClick={mobileNav.close} className="-mr-1 rounded-md p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 md:hidden" aria-label="Tutup menu">
+                        <span className="flex items-center" dangerouslySetInnerHTML={{ __html: closeIcon }} />
                     </button>
                 </div>
 
@@ -135,13 +148,22 @@ export default function AdminLayout() {
             </aside>
 
             <main className="flex min-w-0 flex-1 flex-col">
-                <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-4 border-b border-slate-200 bg-[#F8F9FD]/85 px-6 backdrop-blur dark:border-slate-800 dark:bg-[#0B0D14]/85 sm:px-10">
-                    <div className="flex min-w-0 items-center gap-2 text-[13px]">
-                        <span className="text-slate-400">Admin</span>
-                        <span className="text-slate-300 dark:text-slate-700">/</span>
+                <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-slate-200 bg-[#F8F9FD]/85 pl-2 pr-2 backdrop-blur dark:border-slate-800 dark:bg-[#0B0D14]/85 sm:gap-4 sm:px-10">
+                    <div className="flex min-w-0 items-center gap-1.5 text-[13px] sm:gap-2">
+                        <button
+                            onClick={mobileNav.toggle}
+                            className="shrink-0 rounded-md p-2 text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 md:hidden"
+                            aria-label="Buka menu"
+                            aria-controls="admin-nav"
+                            aria-expanded={mobileNav.open}
+                        >
+                            <span className="flex items-center" dangerouslySetInnerHTML={{ __html: menu }} />
+                        </button>
+                        <span className="hidden text-slate-400 sm:inline">Admin</span>
+                        <span className="hidden text-slate-300 dark:text-slate-700 sm:inline">/</span>
                         <span className="truncate font-semibold text-slate-900 dark:text-white">{current?.label || 'Panel'}</span>
                     </div>
-                    <div className="flex items-center gap-1">
+                    <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
                         <button
                             onClick={() => navigate('/')}
                             className="rounded-md p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
@@ -161,8 +183,8 @@ export default function AdminLayout() {
                     </div>
                 </header>
 
-                <div className="flex-1 px-4 py-6 sm:px-10 sm:py-8">
-                    <div className="max-w-6xl">
+                <div className="min-w-0 flex-1 px-4 py-5 sm:px-10 sm:py-8">
+                    <div className="min-w-0 max-w-6xl">
                         <Outlet />
                     </div>
                 </div>

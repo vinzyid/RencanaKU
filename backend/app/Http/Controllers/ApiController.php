@@ -641,7 +641,6 @@ class ApiController extends Controller
             $number = $this->answeredClarifications($project) + 1;
             $total = $number + $openQuestions->count() - 1;
             $options = collect($question->options ?? [])->filter()->values()->all();
-            $optionText = $options ? "\n".collect($options)->map(fn ($o) => "   • {$o}")->implode("\n") : '';
             $aspectLabel = AmbiguityFlag::ASPECTS[$question->aspect] ?? null;
             $heading = "({$number}/{$total})".($aspectLabel ? " {$aspectLabel}" : '');
 
@@ -661,12 +660,12 @@ class ApiController extends Controller
                 default => "Biar PRD-nya pas dengan kemauanmu, ada {$openQuestions->count()} hal yang mau saya gali{$aspectText}. Saya tanyakan satu per satu ya.",
             };
             $hint = $options
-                ? "\n\nPilih salah satu, atau ketik jawabanmu sendiri. Kalau ingin langsung jadi, klik \"".self::SKIP_CHIP.'".'
+                ? "\n\nPilih jawaban di bawah, atau ketik jawabanmu sendiri. Kalau ingin langsung jadi, klik \"".self::SKIP_CHIP.'".'
                 : "\n\nKetik jawabanmu, atau klik \"".self::SKIP_CHIP.'" untuk melewati sisa pertanyaan.';
 
             $project->messages()->create([
                 'sender' => 'ai',
-                'content' => "{$intro}\n\n{$prefix}\n\n{$heading}\n{$question->question}{$optionText}{$hint}",
+                'content' => "{$intro}\n\n{$prefix}\n\n{$heading}\n{$question->question}{$hint}",
                 'quick_replies' => [...$options, self::SKIP_CHIP],
                 'related_prd_version_id' => $version->id,
             ]);

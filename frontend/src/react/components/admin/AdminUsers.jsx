@@ -117,7 +117,7 @@ export default function AdminUsers() {
                 ) : (
                     <div>
                         {filtered.map((u) => (
-                            <div key={u.id} className="grid grid-cols-1 gap-2 border-b border-slate-100 px-6 py-4 transition last:border-0 hover:bg-slate-50/70 dark:border-slate-800/60 dark:hover:bg-slate-800/30 md:grid-cols-12 md:items-center md:gap-4">
+                            <div key={u.id} className="grid grid-cols-1 gap-2 border-b border-slate-100 px-4 py-4 sm:px-6 transition last:border-0 hover:bg-slate-50/70 dark:border-slate-800/60 dark:hover:bg-slate-800/30 md:grid-cols-12 md:items-center md:gap-4">
                                 <div className="col-span-4 flex items-center gap-3">
                                     <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold ${
                                         u.is_admin
@@ -144,7 +144,7 @@ export default function AdminUsers() {
                                 </div>
 
                                 <div className="col-span-2 text-xs font-semibold text-slate-600 dark:text-slate-300 md:text-center">
-                                    {u.projects_count}
+                                    {u.projects_count}<span className="md:hidden font-normal text-slate-400"> proyek</span>
                                 </div>
 
                                 <div className="col-span-3 text-[11px] text-slate-400 md:text-right">

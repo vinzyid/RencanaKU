@@ -27,14 +27,14 @@ function MetricCard({ icon, label, value, unit, sub, accent = 'emerald' }) {
     }[accent] || 'bg-emerald-50 text-emerald-600';
 
     return (
-        <div className="flex items-center gap-4 rounded-lg border border-slate-200/80 bg-white p-5 dark:border-slate-800/80 dark:bg-[#121624]">
-            <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${tone}`}>
+        <div className="flex min-w-0 flex-col items-start gap-3 rounded-lg border border-slate-200/80 bg-white p-4 dark:border-slate-800/80 dark:bg-[#121624] sm:flex-row sm:items-center sm:gap-4 sm:p-5">
+            <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:h-12 sm:w-12 ${tone}`}>
                 <AdminIcon name={icon} className="h-6 w-6" />
             </div>
             <div className="min-w-0">
                 <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{label}</div>
-                <div className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white font-heading">
-                    {value}<span className="ml-1 text-sm font-semibold text-slate-400">{unit}</span>
+                <div className="break-words text-xl font-extrabold tracking-tight text-slate-900 dark:text-white font-heading sm:text-2xl">
+                    {value}<span className="ml-1 whitespace-nowrap text-sm font-semibold text-slate-400">{unit}</span>
                 </div>
                 {sub ? <div className="mt-0.5 text-[11px] text-slate-400">{sub}</div> : null}
             </div>

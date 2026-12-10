@@ -71,6 +71,8 @@ export default function DocumentationView() {
     const { showToast } = useToast();
     const proj = useProject();
     const { project, prd, validation, activeDocTab, setActiveDocTab, openProject, finalize, pollProjectUntilIdle } = proj;
+    // Hook harus dipanggil sebelum return awal di bawah (aturan urutan hook React).
+    const [copiedLabel, setCopiedLabel] = useState(null);
 
     useEffect(() => {
         if (!project || String(project.id) !== String(id)) {
@@ -109,8 +111,6 @@ export default function DocumentationView() {
         ['data', hasItems(content.data_entities)],
         ['batasan', true],
     ].filter(([, shown]) => shown).forEach(([key], i) => { sectionNo[key] = i + 1; });
-
-    const [copiedLabel, setCopiedLabel] = useState(null);
 
     const copyToClipboard = async (text, label) => {
         try {
@@ -158,20 +158,20 @@ export default function DocumentationView() {
     const tabs = ['preview', 'markdown', 'json', 'history'];
 
     return (
-        <div className="space-y-6 max-w-6xl mx-auto">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-5 sm:space-y-6 max-w-6xl mx-auto">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="space-y-1">
                     <button onClick={() => navigate(`/app/projects/${id}`)} className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-[#5B4DF6] transition">← Kembali ke proyek</button>
-                    <div className="flex items-center gap-3">
-                        <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white font-heading">{project.title}</h1>
-                        <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${isFinalized ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600' : 'bg-indigo-50 dark:bg-indigo-950/60 text-[#5B4DF6]'}`}>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                        <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white font-heading break-words min-w-0">{project.title}</h1>
+                        <span className={`shrink-0 whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-bold ${isFinalized ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600' : 'bg-indigo-50 dark:bg-indigo-950/60 text-[#5B4DF6]'}`}>
                             Versi {prd.version_number} {isFinalized ? '(Final)' : ''}
                         </span>
                     </div>
                     <div className="text-xs text-slate-400">{timeAgo(prd.created_at)}</div>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                     {!isFinalized && can_finalize && (
                         <button onClick={handleFinalize} className="btn-primary text-xs px-4 py-2 font-bold flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 border-emerald-500 shadow-emerald-500/25 dark:bg-emerald-600 dark:hover:bg-emerald-700 transition">
                             <span dangerouslySetInnerHTML={{ __html: check }} /> <span>Finalisasi PRD</span>
@@ -193,16 +193,16 @@ export default function DocumentationView() {
                 </div>
             </div>
 
-            <div className="border-b border-slate-200 dark:border-slate-800 flex items-center gap-8 text-xs font-bold">
+            <div className="border-b border-slate-200 dark:border-slate-800 flex items-center gap-5 sm:gap-8 text-xs font-bold overflow-x-auto whitespace-nowrap">
                 {tabs.map((t) => (
-                    <button key={t} onClick={() => setActiveDocTab(t)} className={`pb-3 transition capitalize ${activeDocTab === t ? 'text-[#5B4DF6] border-b-2 border-[#5B4DF6]' : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}>
+                    <button key={t} onClick={() => setActiveDocTab(t)} className={`pb-3 shrink-0 transition capitalize ${activeDocTab === t ? 'text-[#5B4DF6] border-b-2 border-[#5B4DF6]' : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}>
                         {t === 'markdown' ? 'Raw Markdown' : t}
                     </button>
                 ))}
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                <div className="lg:col-span-8 bg-white dark:bg-[#121624] p-8 sm:p-10 rounded-lg border border-slate-200/80 dark:border-slate-800 min-h-[600px] flex flex-col justify-between">
+                <div className="lg:col-span-8 min-w-0 bg-white dark:bg-[#121624] p-5 sm:p-10 rounded-lg border border-slate-200/80 dark:border-slate-800 min-h-[600px] flex flex-col justify-between">
                     <div>
                         {activeDocTab === 'markdown' && (
                             <pre className="p-4 bg-slate-50 dark:bg-slate-900 rounded-xl text-xs font-mono overflow-x-auto text-slate-800 dark:text-slate-200 whitespace-pre-wrap">{generateMarkdown(prd)}</pre>
@@ -230,7 +230,7 @@ export default function DocumentationView() {
                                         <span dangerouslySetInnerHTML={{ __html: brandLogoSmall }} />
                                         <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400 font-heading">RencanaKU</span>
                                     </div>
-                                    <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white font-heading">Product Requirement Document (PRD)</h1>
+                                    <h1 className="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white font-heading">Product Requirement Document (PRD)</h1>
                                     <h2 className="text-base font-bold text-[#5B4DF6] mt-1 font-heading">{content.title || project.title}</h2>
                                 </div>
 
@@ -327,7 +327,7 @@ export default function DocumentationView() {
 
                     {/* Fitur Kecil Salin di Paling Bawah (hanya di tab preview, markdown, json - tidak ada di history) */}
                     {activeDocTab !== 'history' && (
-                        <div className="mt-10 pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs bg-slate-50/70 dark:bg-slate-900/40 -mx-8 sm:-mx-10 -mb-8 sm:-mb-10 px-8 sm:px-10 py-4 rounded-b-2xl">
+                        <div className="mt-10 pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs bg-slate-50/70 dark:bg-slate-900/40 -mx-5 sm:-mx-10 -mb-5 sm:-mb-10 px-5 sm:px-10 py-4 rounded-b-2xl">
                             <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
                                 <span className="text-[#5B4DF6] dark:text-indigo-400 shrink-0" dangerouslySetInnerHTML={{ __html: copy }} />
                                 <span>
@@ -352,7 +352,7 @@ export default function DocumentationView() {
                     )}
                 </div>
 
-                <div className="lg:col-span-4 space-y-6">
+                <div className="lg:col-span-4 min-w-0 space-y-6">
                     <div className="bg-white dark:bg-[#121624] p-6 rounded-lg border border-slate-200/80 dark:border-slate-800 space-y-4">
                         <h3 className="text-sm font-bold text-slate-900 dark:text-white font-heading">Ringkasan Validasi</h3>
                         <div className="space-y-3 text-xs">
