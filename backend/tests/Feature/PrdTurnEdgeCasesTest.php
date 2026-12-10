@@ -59,25 +59,25 @@ class PrdTurnEdgeCasesTest extends TestCase
 
     public function test_question_limit_assumes_the_rest_openly(): void
     {
-        $questions = collect(range(1, 7))
+        $questions = collect(range(1, 8))
             ->map(fn ($i) => ['key' => "q{$i}", 'question' => "Pertanyaan nomor {$i}?", 'options' => []])
             ->all();
-        $this->mockGenerator([$questions, [], [], [], [], [], [], []], [[]]);
+        $this->mockGenerator([$questions, [], [], [], [], [], [], [], []], [[]]);
 
         $user = User::factory()->create();
         $project = Project::create(['user_id' => $user->id, 'title' => 'Proyek Baru']);
 
         $this->send($user, $project, 'Ide aplikasi.');
-        foreach (range(1, 5) as $i) {
+        foreach (range(1, 6) as $i) {
             $this->send($user, $project, "Jawaban {$i}");
         }
 
         $message = $this->lastAiMessage($project);
         $this->assertStringContainsString('asumsi wajar', $message);
-        $this->assertStringContainsString('Pertanyaan nomor 6?', $message);
         $this->assertStringContainsString('Pertanyaan nomor 7?', $message);
+        $this->assertStringContainsString('Pertanyaan nomor 8?', $message);
         $this->assertSame(0, AmbiguityFlag::where('is_resolved', false)->count());
-        $this->assertSame(5, AmbiguityFlag::where('resolution_answer', 'like', 'Jawaban %')->count());
+        $this->assertSame(6, AmbiguityFlag::where('resolution_answer', 'like', 'Jawaban %')->count());
     }
 
     public function test_second_contradiction_is_carried_over_not_lost(): void

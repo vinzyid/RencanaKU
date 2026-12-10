@@ -6,7 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class AmbiguityFlag extends Model
 {
-    protected $fillable = ['prd_version_id', 'code', 'question', 'options', 'is_resolved', 'resolution_answer'];
+    /** Sisi pertanyaan klarifikasi beserta labelnya, dalam urutan ditanyakan. */
+    public const ASPECTS = [
+        'alur' => 'Alur Penggunaan',
+        'tampilan' => 'Tampilan & Desain',
+        'teknis' => 'Teknis',
+    ];
+
+    protected $fillable = ['prd_version_id', 'code', 'aspect', 'question', 'options', 'is_resolved', 'resolution_answer'];
 
     protected $casts = [
         'options' => 'array',

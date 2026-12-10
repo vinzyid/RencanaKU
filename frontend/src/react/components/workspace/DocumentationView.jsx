@@ -21,6 +21,39 @@ function ListBlock({ value, marker = '•', markerClass = 'text-slate-400' }) {
     );
 }
 
+// Satu alur per poin, format "Nama alur: langkah 1 → langkah 2 → ...".
+function FlowBlock({ value }) {
+    const items = normalizeItems(value);
+    if (!items.length) return null;
+    return (
+        <ol className="space-y-3">
+            {items.map((item, i) => {
+                const sep = item.indexOf(':');
+                const name = sep > 0 ? item.slice(0, sep).trim() : null;
+                const rest = sep > 0 ? item.slice(sep + 1) : item;
+                const steps = rest.split(/\s*(?:→|->)\s*/).map((s) => s.trim()).filter(Boolean);
+                return (
+                    <li key={i} className="space-y-1.5">
+                        {name && <strong className="block text-slate-900 dark:text-white">{String.fromCharCode(65 + (i % 26))}. {name}</strong>}
+                        {steps.length > 1 ? (
+                            <ol className="space-y-1 pl-1">
+                                {steps.map((step, j) => (
+                                    <li key={j} className="flex items-start gap-2.5">
+                                        <span className="w-5 h-5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-[#5B4DF6] dark:text-indigo-300 flex items-center justify-center font-bold text-[10px] shrink-0">{j + 1}</span>
+                                        <span>{step}</span>
+                                    </li>
+                                ))}
+                            </ol>
+                        ) : (
+                            <span>{rest.trim()}</span>
+                        )}
+                    </li>
+                );
+            })}
+        </ol>
+    );
+}
+
 function PreviewSection({ number, title, children }) {
     return (
         <section className="space-y-2">
@@ -59,6 +92,23 @@ export default function DocumentationView() {
     const funcReqs = content.functional_requirements?.length ?? 0;
     const nonFuncReqs = content.non_functional_requirements?.length ?? 0;
     const userStories = content.user_stories?.length ?? 0;
+
+    // Penomoran bagian mengikuti bagian yang benar-benar tampil, supaya PRD
+    // lama (tanpa alur/tampilan/teknis) tidak punya nomor yang loncat.
+    const sectionNo = {};
+    [
+        ['ringkasan', true],
+        ['target', true],
+        ['alur', hasItems(content.user_flows)],
+        ['tampilan', hasItems(content.ui_design)],
+        ['fungsional', true],
+        ['nonfungsional', true],
+        ['teknis', hasItems(content.technical_requirements)],
+        ['aturan', hasItems(content.business_rules)],
+        ['lingkup', hasItems(content.mvp_scope) || hasItems(content.later_scope)],
+        ['data', hasItems(content.data_entities)],
+        ['batasan', true],
+    ].filter(([, shown]) => shown).forEach(([key], i) => { sectionNo[key] = i + 1; });
 
     const [copiedLabel, setCopiedLabel] = useState(null);
 
@@ -185,14 +235,14 @@ export default function DocumentationView() {
                                 </div>
 
                                 <section className="space-y-2">
-                                    <h3 className="text-sm font-bold text-slate-900 dark:text-white font-heading">1. Ringkasan Produk</h3>
+                                    <h3 className="text-sm font-bold text-slate-900 dark:text-white font-heading">{sectionNo.ringkasan}. Ringkasan Produk</h3>
                                     <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                                         {content.background || 'Aplikasi manajemen tugas yang membantu mahasiswa mengelola tugas kuliah, berkolaborasi dengan teman, memantau deadline, dan menerima notifikasi secara real-time.'}
                                     </p>
                                 </section>
 
                                 <section className="space-y-3">
-                                    <h3 className="text-sm font-bold text-slate-900 dark:text-white font-heading">2. Target Pengguna & Tujuan</h3>
+                                    <h3 className="text-sm font-bold text-slate-900 dark:text-white font-heading">{sectionNo.target}. Target Pengguna & Tujuan</h3>
                                     <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed space-y-1.5">
                                         <strong className="block text-slate-900 dark:text-white">Target User:</strong>
                                         <ListBlock value={hasItems(content.target_users) ? content.target_users : ['Mahasiswa, pelajar, dan kelompok studi akademis.']} markerClass="text-[#5B4DF6]" />
@@ -202,8 +252,20 @@ export default function DocumentationView() {
                                     </div>
                                 </section>
 
+                                {hasItems(content.user_flows) && (
+                                    <PreviewSection number={sectionNo.alur} title="Alur Penggunaan">
+                                        <FlowBlock value={content.user_flows} />
+                                    </PreviewSection>
+                                )}
+
+                                {hasItems(content.ui_design) && (
+                                    <PreviewSection number={sectionNo.tampilan} title="Tampilan & Desain">
+                                        <ListBlock value={content.ui_design} marker="◆" markerClass="text-pink-500" />
+                                    </PreviewSection>
+                                )}
+
                                 <section className="space-y-3">
-                                    <h3 className="text-sm font-bold text-slate-900 dark:text-white font-heading">3. Functional Requirements</h3>
+                                    <h3 className="text-sm font-bold text-slate-900 dark:text-white font-heading">{sectionNo.fungsional}. Functional Requirements</h3>
                                     <ul className="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
                                         {(content.functional_requirements && content.functional_requirements.length > 0)
                                             ? content.functional_requirements.map((item, i) => <li key={i} className="flex items-start gap-2.5"><span className="font-bold text-[#5B4DF6]">{i + 1}.</span> <span>{item}</span></li>)
@@ -218,7 +280,7 @@ export default function DocumentationView() {
                                 </section>
 
                                 <section className="space-y-3">
-                                    <h3 className="text-sm font-bold text-slate-900 dark:text-white font-heading">4. Non-Functional Requirements</h3>
+                                    <h3 className="text-sm font-bold text-slate-900 dark:text-white font-heading">{sectionNo.nonfungsional}. Non-Functional Requirements</h3>
                                     <ul className="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
                                         {(content.non_functional_requirements && content.non_functional_requirements.length > 0)
                                             ? content.non_functional_requirements.map((item, i) => <li key={i} className="flex items-start gap-2.5"><span className="font-bold text-slate-400">•</span> <span>{item}</span></li>)
@@ -226,28 +288,34 @@ export default function DocumentationView() {
                                     </ul>
                                 </section>
 
+                                {hasItems(content.technical_requirements) && (
+                                    <PreviewSection number={sectionNo.teknis} title="Kebutuhan Teknis">
+                                        <ListBlock value={content.technical_requirements} marker="⚙" markerClass="text-slate-500" />
+                                    </PreviewSection>
+                                )}
+
                                 {hasItems(content.business_rules) && (
-                                    <PreviewSection number={5} title="Aturan & Logika Bisnis">
+                                    <PreviewSection number={sectionNo.aturan} title="Aturan & Logika Bisnis">
                                         <ListBlock value={content.business_rules} marker="§" markerClass="text-amber-500" />
                                     </PreviewSection>
                                 )}
 
                                 {(hasItems(content.mvp_scope) || hasItems(content.later_scope)) && (
                                     <section className="space-y-3">
-                                        <h3 className="text-sm font-bold text-slate-900 dark:text-white font-heading">6. Prioritas & Lingkup</h3>
+                                        <h3 className="text-sm font-bold text-slate-900 dark:text-white font-heading">{sectionNo.lingkup}. Prioritas & Lingkup</h3>
                                         {hasItems(content.mvp_scope) && <div><strong className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">Fase MVP (versi pertama):</strong><ListBlock value={content.mvp_scope} marker="★" markerClass="text-[#5B4DF6]" /></div>}
                                         {hasItems(content.later_scope) && <div className="pt-1"><strong className="block text-xs font-bold text-slate-900 dark:text-white mb-1.5">Ditunda (versi berikutnya):</strong><ListBlock value={content.later_scope} marker="○" markerClass="text-slate-400" /></div>}
                                     </section>
                                 )}
 
                                 {hasItems(content.data_entities) && (
-                                    <PreviewSection number={7} title="Data yang Disimpan">
+                                    <PreviewSection number={sectionNo.data} title="Data yang Disimpan">
                                         <ListBlock value={content.data_entities} marker="▦" markerClass="text-[#5B4DF6]" />
                                     </PreviewSection>
                                 )}
 
                                 <section className="space-y-3">
-                                    <h3 className="text-sm font-bold text-slate-900 dark:text-white font-heading">8. Batasan Sistem</h3>
+                                    <h3 className="text-sm font-bold text-slate-900 dark:text-white font-heading">{sectionNo.batasan}. Batasan Sistem</h3>
                                     <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                                         <ListBlock value={hasItems(content.constraints) ? content.constraints : ['Tahap awal berfokus pada web app responsif, integrasi payment gateway belum disertakan pada fase MVP.']} />
                                     </div>

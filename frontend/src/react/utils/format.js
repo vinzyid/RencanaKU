@@ -94,31 +94,36 @@ export function generateMarkdown(prd) {
         const items = normalizeItems(v);
         return items.map((item, i) => `${ordered ? `${i + 1}.` : '-'} ${item}`).join('\n');
     };
+    // Nomor bagian dihitung dari bagian yang benar-benar ada isinya.
+    let n = 0;
+    const h = (title) => `### ${++n}. ${title}`;
+
     return `# Product Requirement Document (PRD)
 ## ${c.title || 'RencanaKU Project'}
 
-### 1. Ringkasan & Latar Belakang
+${h('Ringkasan & Latar Belakang')}
 ${c.background || ''}
 
-### 2. Tujuan & Target User
+${h('Tujuan & Target User')}
 **Target User:**
 ${list(c.target_users)}
 
 **Tujuan:**
 ${list(c.objectives)}
 ${hasItems(c.user_stories) ? `\n**User Story:**\n${list(c.user_stories)}` : ''}
-
-### 3. Functional Requirements
+${hasItems(c.user_flows) ? `\n${h('Alur Penggunaan')}\n${list(c.user_flows, true)}\n` : ''}${hasItems(c.ui_design) ? `\n${h('Tampilan & Desain')}\n${list(c.ui_design)}\n` : ''}
+${h('Functional Requirements')}
 ${list(c.functional_requirements, true)}
 ${hasItems(c.acceptance_criteria) ? `\n**Kriteria Selesai (Acceptance Criteria):**\n${list(c.acceptance_criteria)}` : ''}
 
-### 4. Non-Functional Requirements
+${h('Non-Functional Requirements')}
 ${list(c.non_functional_requirements)}
-${hasItems(c.business_rules) ? `\n### 5. Aturan & Logika Bisnis\n${list(c.business_rules)}` : ''}
-${hasItems(c.mvp_scope) || hasItems(c.later_scope) ? `\n### 6. Prioritas & Lingkup\n**Fase MVP:**\n${list(c.mvp_scope)}\n\n**Ditunda:**\n${list(c.later_scope)}` : ''}
-${hasItems(c.data_entities) ? `\n### 7. Data yang Disimpan\n${list(c.data_entities)}` : ''}
+${hasItems(c.technical_requirements) ? `\n${h('Kebutuhan Teknis')}\n${list(c.technical_requirements)}` : ''}
+${hasItems(c.business_rules) ? `\n${h('Aturan & Logika Bisnis')}\n${list(c.business_rules)}` : ''}
+${hasItems(c.mvp_scope) || hasItems(c.later_scope) ? `\n${h('Prioritas & Lingkup')}\n**Fase MVP:**\n${list(c.mvp_scope)}\n\n**Ditunda:**\n${list(c.later_scope)}` : ''}
+${hasItems(c.data_entities) ? `\n${h('Data yang Disimpan')}\n${list(c.data_entities)}` : ''}
 
-### 8. Batasan
+${h('Batasan')}
 ${list(c.constraints)}
 ${hasItems(c.edge_cases) ? `\n**Kondisi Khusus (Edge Case):**\n${list(c.edge_cases)}` : ''}
 `;

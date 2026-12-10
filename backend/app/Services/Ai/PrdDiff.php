@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Log;
 class PrdDiff
 {
     /** Versi algoritma; naikkan bila rumus compare() berubah agar cache lama diabaikan. */
-    private const ALGORITHM_VERSION = 'v1';
+    private const ALGORITHM_VERSION = 'v2';
 
     /** Ambang (detik) pencatatan log bila komputasi diff terasa lambat. */
     private const SLOW_THRESHOLD_SECONDS = 0.1;
@@ -21,8 +21,11 @@ class PrdDiff
     private const LIST_FIELDS = [
         'objectives',
         'target_users',
+        'user_flows',
+        'ui_design',
         'functional_requirements',
         'non_functional_requirements',
+        'technical_requirements',
         'constraints',
         'open_questions',
     ];
@@ -143,6 +146,11 @@ class PrdDiff
 
     private function label(string $field): string
     {
-        return ucwords(str_replace('_', ' ', $field));
+        return match ($field) {
+            'user_flows' => 'Alur Penggunaan',
+            'ui_design' => 'Tampilan & Desain',
+            'technical_requirements' => 'Kebutuhan Teknis',
+            default => ucwords(str_replace('_', ' ', $field)),
+        };
     }
 }

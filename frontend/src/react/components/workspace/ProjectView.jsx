@@ -60,6 +60,9 @@ function TypingIndicator() {
     );
 }
 
+// Harus sama dengan ApiController::SKIP_CHIP di backend.
+const SKIP_CHIP = 'Lewati, langsung buat PRD';
+
 function ChatThread({ messages, onChip }) {
     if (!messages.length) {
         return (
@@ -101,7 +104,11 @@ function ChatThread({ messages, onChip }) {
                         {chips.length > 0 && (
                             <div className="pt-2 flex flex-wrap gap-2">
                                 {chips.map((chip) => (
-                                    <button key={chip} onClick={() => onChip(chip)} className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-[#5B4DF6] dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800 hover:bg-[#5B4DF6] hover:text-white transition">{chip}</button>
+                                    chip === SKIP_CHIP ? (
+                                        <button key={chip} onClick={() => onChip(chip)} title="Sisa pertanyaan diisi asumsi wajar, bisa direvisi nanti" className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-500 dark:text-slate-400 border border-dashed border-slate-300 dark:border-slate-600 hover:border-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition">{chip} →</button>
+                                    ) : (
+                                        <button key={chip} onClick={() => onChip(chip)} className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-[#5B4DF6] dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800 hover:bg-[#5B4DF6] hover:text-white transition">{chip}</button>
+                                    )
                                 ))}
                             </div>
                         )}

@@ -103,6 +103,9 @@ class LocalPrdEngine
             'BACKGROUND' => 'background',
             'OBJECTIVES' => 'objectives',
             'TARGET_USERS' => 'target_users',
+            'USER_FLOWS' => 'user_flows',
+            'UI_DESIGN' => 'ui_design',
+            'TECHNICAL_REQUIREMENTS' => 'technical_requirements',
             'FUNCTIONAL_REQUIREMENTS' => 'functional_requirements',
             'NON_FUNCTIONAL_REQUIREMENTS' => 'non_functional_requirements',
             'BUSINESS_RULES' => 'business_rules',
@@ -161,6 +164,9 @@ class LocalPrdEngine
             'background' => (string) ($prd['background'] ?? ''),
             'objectives' => $list($prd['objectives'] ?? []),
             'target_users' => $list($prd['target_users'] ?? []),
+            'user_flows' => $list($prd['user_flows'] ?? []),
+            'ui_design' => $list($prd['ui_design'] ?? []),
+            'technical_requirements' => $list($prd['technical_requirements'] ?? []),
             'functional_requirements' => $list($prd['functional_requirements'] ?? []),
             'non_functional_requirements' => $list($prd['non_functional_requirements'] ?? []),
             'business_rules' => $list($prd['business_rules'] ?? []),
@@ -190,6 +196,21 @@ class LocalPrdEngine
                 'Menyediakan pengalaman penggunaan yang sederhana dan konsisten.',
             ],
             'target_users' => $this->targetUsers($prompt),
+            'user_flows' => [
+                "Mulai memakai: buka aplikasi → lihat halaman utama {$subject} → pilih aksi yang dibutuhkan.",
+                'Tambah data: klik Tambah → isi formulir → Simpan → data langsung tampil di daftar.',
+                'Kelola data: cari/filter data → buka detail → ubah atau hapus dengan konfirmasi.',
+            ],
+            'ui_design' => [
+                'Halaman utama menampilkan ringkasan dan aksi yang paling sering dipakai.',
+                'Tampilan responsif: nyaman dipakai di HP maupun laptop.',
+                'Gaya tampilan sederhana dan bersih dengan tombol aksi yang jelas.',
+            ],
+            'technical_requirements' => [
+                'Aplikasi berbasis web yang bisa dibuka lewat browser.',
+                'Teknologi bebas, dipilih sesuai kebutuhan (belum ditentukan pengguna).',
+                'Data tersimpan permanen di database, tidak hilang saat browser ditutup.',
+            ],
             'functional_requirements' => $this->functionalRequirements($prompt),
             'non_functional_requirements' => [
                 'Antarmuka responsif dan dapat diakses dari perangkat desktop maupun mobile.',
@@ -221,7 +242,7 @@ class LocalPrdEngine
                 'Kualitas validasi bergantung pada model bahasa yang dipanggil.',
                 'Satu proyek dimiliki oleh satu akun (tanpa kolaborasi real-time).',
             ],
-            'open_questions' => $this->detectAmbiguities($prompt),
+            'open_questions' => array_column($this->detectAmbiguities($prompt), 'question'),
             'source_prompt' => $this->stripTags($prompt),
         ];
     }
@@ -239,71 +260,122 @@ class LocalPrdEngine
         $questions = [];
         $text = mb_strtolower($this->stripTags($prompt));
 
-        // key => [pola, pertanyaan, opsi jawaban]
+        // key => [sisi, pola, pertanyaan, opsi jawaban]
         $rules = [
             'speed' => [
+                'teknis',
                 '/(cepat|cepat sekali|real-?time|instan)/u',
                 'Saat bilang "cepat", maksudnya seberapa cepat?',
                 ['Langsung muncul (<1 detik)', 'Cukup cepat (<3 detik)', 'Tidak terlalu penting'],
             ],
             'scale' => [
+                'teknis',
                 '/(banyak|banyak pengguna|user banyak|skala besar)/u',
                 'Kira-kira berapa orang yang bakal pakai aplikasi ini?',
                 ['Cuma saya sendiri', 'Sekitar 10-100 orang', 'Ratusan orang atau lebih'],
             ],
             'usability' => [
+                'tampilan',
                 '/(mudah|sederhana|simple|user ?friendly)/u',
                 'Menurutmu, aplikasi ini sebaiknya seperti apa buat pengguna?',
                 ['Sangat simpel, sekali klik', 'Cukup mudah dipahami', 'Boleh lengkap fiturnya'],
             ],
             'security' => [
+                'teknis',
                 '/(aman|keamanan|secure|terlindungi)/u',
                 'Seberapa penting keamanan data di aplikasi ini?',
                 ['Biasa saja dulu', 'Penting (password & data aman)', 'Sangat ketat (data sensitif)'],
             ],
             'etc' => [
+                'alur',
                 '/(dll|dan sebagainya|lainnya|dsb)/u',
                 'Tadi kamu sebut "dan lainnya" — fitur apa lagi yang kamu mau?',
                 ['Belum kepikiran, bebas saja', 'Akan saya tulis di chat', 'Cukup yang sudah ada'],
             ],
             'report' => [
+                'tampilan',
                 '/(laporan|report|dashboard)/u',
                 'Di bagian laporan/ringkasan, kamu mau lihat apa?',
                 ['Sekadar total/ringkasan', 'Grafik sederhana', 'Detail lengkap semua data'],
             ],
             'payment' => [
+                'teknis',
                 '/(bayar|pembayaran|payment|transaksi)/u',
                 'Pembayarannya nanti pakai apa?',
                 ['Belum perlu bayar', 'Transfer bank', 'E-wallet (OVO/GoPay/dll)'],
             ],
             'roles' => [
+                'teknis',
                 '/(login|akun|auth)/u',
                 'Siapa saja yang bakal punya akun di aplikasi ini?',
                 ['Cuma saya sendiri', 'Ada admin & pengguna biasa', 'Banyak peran berbeda'],
             ],
         ];
 
-        foreach ($rules as $key => [$pattern, $question, $options]) {
+        // Pertanyaan bawaan tiap sisi, dipakai bila pola kata kunci di atas
+        // tidak cukup mengisi sisi tersebut.
+        $defaults = [
+            'alur_first' => [
+                'alur',
+                'Begitu aplikasi dibuka, apa yang paling sering langsung dilakukan?',
+                ['Lihat ringkasan/data', 'Input data baru', 'Cari sesuatu', 'Bebas, sarankan saja'],
+            ],
+            'alur_input' => [
+                'alur',
+                'Data di aplikasi ini nanti masuk lewat cara apa?',
+                ['Diketik manual satu-satu', 'Impor dari Excel/CSV', 'Otomatis dari sistem lain', 'Belum tahu'],
+            ],
+            'ui_device' => [
+                'tampilan',
+                'Aplikasi ini lebih sering dibuka lewat apa?',
+                ['HP', 'Laptop/komputer', 'Sama-sama sering'],
+            ],
+            'ui_style' => [
+                'tampilan',
+                'Kesan tampilan seperti apa yang kamu mau?',
+                ['Simpel & bersih', 'Ceria & berwarna', 'Profesional & formal', 'Bebas, sarankan saja'],
+            ],
+            'tech_stack' => [
+                'teknis',
+                'Mau dibangun pakai teknologi tertentu?',
+                ['Bebas, pilihkan yang cocok', 'Laravel + React', 'Next.js', 'Sudah ada, saya tulis'],
+            ],
+            'roles' => [
+                'teknis',
+                'Perlu login/akun untuk memakai aplikasi ini?',
+                ['Tidak perlu login', 'Cuma saya sendiri', 'Ada admin & pengguna biasa'],
+            ],
+        ];
+
+        $candidates = [];
+        foreach ($rules as $key => [$aspect, $pattern, $question, $options]) {
             if (preg_match($pattern, $text)) {
-                $questions[] = [
-                    'key' => $key,
-                    'question' => $question,
-                    'options' => $options,
-                    'requirement_ref' => null,
-                ];
+                $candidates[$key] = [$aspect, $question, $options];
             }
         }
+        // Pertanyaan bawaan setelah yang cocok kata kunci; key sama tidak diulang.
+        $candidates += $defaults;
 
-        if (empty($questions)) {
+        $perAspect = [];
+        foreach ($candidates as $key => [$aspect, $question, $options]) {
+            if (($perAspect[$aspect] ?? 0) >= 2) {
+                continue;
+            }
+            $perAspect[$aspect] = ($perAspect[$aspect] ?? 0) + 1;
             $questions[] = [
-                'key' => 'general',
-                'question' => 'Siapa yang bakal pakai aplikasi ini dan apa hasil paling penting yang kamu harapkan?',
-                'options' => ['Untuk saya sendiri', 'Untuk teman/tim', 'Untuk pelanggan umum'],
+                'key' => $key,
+                'aspect' => $aspect,
+                'question' => $question,
+                'options' => $options,
                 'requirement_ref' => null,
             ];
         }
 
-        return array_slice($questions, 0, 2);
+        // Urut: alur → tampilan → teknis (sort stabil di PHP 8).
+        $order = ['alur' => 0, 'tampilan' => 1, 'teknis' => 2];
+        usort($questions, fn ($a, $b) => $order[$a['aspect']] <=> $order[$b['aspect']]);
+
+        return $questions;
     }
 
     /**

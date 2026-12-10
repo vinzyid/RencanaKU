@@ -454,7 +454,7 @@ class ApiController extends Controller
      * (Masalah #4, Solution A). Setelah batas ini, sisa pertanyaan diisi
      * asumsi wajar dan disebutkan secara terbuka kepada user.
      */
-    private const MAX_CLARIFICATION_QUESTIONS = 5;
+    private const MAX_CLARIFICATION_QUESTIONS = 6;
 
     /**
      * Batas putaran kontradiksi. Setelah melewati batas ini, sisa kontradiksi
@@ -472,6 +472,17 @@ class ApiController extends Controller
     private const ASSUMED_ANSWER = 'Diasumsikan wajar oleh sistem.';
 
     private const CONTRADICTION_CHIPS = ['Pakai A', 'Pakai B', 'Saya revisi manual'];
+
+    /** Chip untuk melewati sisa pertanyaan klarifikasi. */
+    private const SKIP_CHIP = 'Lewati, langsung buat PRD';
+
+    /** Apakah pesan user berarti "lewati sisa pertanyaan". */
+    private function isSkipRequest(string $content): bool
+    {
+        $text = mb_strtolower(trim($content, " \t\n\r\0\x0B.!"));
+
+        return in_array($text, [mb_strtolower(self::SKIP_CHIP), 'lewati', 'lewati semua', 'skip', 'langsung buat prd'], true);
+    }
 
     /**
      * Tahap 1: baca state proyek lalu panggil AI. Tidak menulis apa pun ke DB
@@ -494,11 +505,20 @@ class ApiController extends Controller
             // STATE: belum ada PRD sama sekali -> generate draft pertama.
             $plan['mode'] = 'initial';
             $plan['prd'] = $this->generator->generate($content);
+        } elseif ($this->isSkipRequest($content) && $latest->ambiguityFlags()->where('is_resolved', false)->exists()) {
+            // STATE: user melewati sisa pertanyaan -> isi semuanya dengan asumsi wajar sekaligus.
+            $plan['mode'] = 'skip';
+            $pending = $latest->ambiguityFlags()->where('is_resolved', false)->orderBy('id')->pluck('question');
+            $instruction = "Pengguna memilih melewati pertanyaan berikut. Isi tiap hal dengan keputusan wajar yang paling sederhana dan tandai sebagai rekomendasi:\n"
+                .$pending->map(fn ($q) => "- {$q}")->implode("\n");
+            $plan['prd'] = $this->generator->revise($latest->decodedContent(), $instruction);
         } elseif ($ambiguity = $latest->ambiguityFlags()->where('is_resolved', false)->orderBy('id')->first()) {
             // STATE: ada pertanyaan klarifikasi yang sedang ditanyakan -> ini jawabannya.
             $plan['mode'] = 'ambiguity';
             $plan['ambiguity_id'] = $ambiguity->id;
-            $plan['prd'] = $this->generator->revise($latest->decodedContent(), $content, $ambiguity->question);
+            $aspectLabel = AmbiguityFlag::ASPECTS[$ambiguity->aspect] ?? null;
+            $question = $aspectLabel ? "[{$aspectLabel}] {$ambiguity->question}" : $ambiguity->question;
+            $plan['prd'] = $this->generator->revise($latest->decodedContent(), $content, $question);
         } elseif ($contradiction = $latest->contradictionFlags()->whereNull('resolution')->orderBy('id')->first()) {
             // STATE: ada kontradiksi yang sedang ditanyakan -> ini resolusinya.
             $plan['mode'] = 'contradiction';
@@ -513,7 +533,12 @@ class ApiController extends Controller
 
         // Ambil provider sekarang: panggilan deteksi di bawah akan menimpanya.
         $plan['provider'] = $this->generator->provider();
-        $plan['ambiguities'] = $this->generator->detectAmbiguities($plan['prd']);
+        // Satu set pertanyaan (alur, tampilan, teknis) disusun sekali di awal
+        // lalu ditanyakan satu per satu. Giliran berikutnya tidak menyusun
+        // pertanyaan baru, agar daftar tidak terus bertambah dan hemat panggilan AI.
+        $plan['ambiguities'] = $plan['mode'] === 'initial'
+            ? $this->generator->detectAmbiguities($plan['prd'])
+            : [];
         $plan['contradictions'] = $this->generator->detectContradictions($plan['prd']);
 
         return $plan;
@@ -569,6 +594,11 @@ class ApiController extends Controller
                 // Revisi bebas tidak memicu interogasi baru: pertanyaan yang muncul
                 // dari revisi dianggap sudah terjawab agar alur tetap sederhana & cepat.
                 $this->assumeOpenAmbiguities($version);
+            } elseif ($plan['mode'] === 'skip') {
+                $assumed = $this->assumeOpenAmbiguities($version);
+                if ($assumed !== []) {
+                    $notes[] = "Hal berikut saya isi dengan asumsi wajar (bisa kamu revisi kapan saja):\n".collect($assumed)->map(fn ($q) => "• {$q}")->implode("\n");
+                }
             } elseif ($this->answeredClarifications($project) >= self::MAX_CLARIFICATION_QUESTIONS) {
                 $assumed = $this->assumeOpenAmbiguities($version);
                 if ($assumed !== []) {
@@ -586,6 +616,7 @@ class ApiController extends Controller
                 'initial' => "Draft PRD v{$version->version_number} sudah saya susun.",
                 'ambiguity' => "Terima kasih, sudah saya catat. PRD diperbarui ke v{$version->version_number}.",
                 'contradiction' => "Kontradiksi sudah saya selesaikan sesuai pilihanmu. PRD kini v{$version->version_number}.",
+                'skip' => "Oke, sisa pertanyaan saya lewati. PRD diperbarui ke v{$version->version_number}.",
                 default => "Revisi diterapkan ke v{$version->version_number}.",
             };
 
@@ -611,16 +642,32 @@ class ApiController extends Controller
             $total = $number + $openQuestions->count() - 1;
             $options = collect($question->options ?? [])->filter()->values()->all();
             $optionText = $options ? "\n".collect($options)->map(fn ($o) => "   • {$o}")->implode("\n") : '';
+            $aspectLabel = AmbiguityFlag::ASPECTS[$question->aspect] ?? null;
+            $heading = "({$number}/{$total})".($aspectLabel ? " {$aspectLabel}" : '');
+
+            // Sisi yang akan digali, untuk kalimat pembuka di giliran pertama.
+            $aspectNames = $openQuestions->pluck('aspect')->unique()
+                ->map(fn ($a) => mb_strtolower(AmbiguityFlag::ASPECTS[$a] ?? ''))
+                ->filter()->values();
+            $aspectText = match ($aspectNames->count()) {
+                0 => '',
+                1 => " dari sisi {$aspectNames[0]}",
+                default => ' dari sisi '.$aspectNames->slice(0, -1)->implode(', ').' dan '.$aspectNames->last(),
+            };
+
             $prefix = match (true) {
                 $mode !== 'initial' => 'Pertanyaan berikutnya:',
-                $openQuestions->count() === 1 => 'Biar hasilnya pas, ada 1 hal yang perlu saya pastikan:',
-                default => "Biar hasilnya pas, ada {$openQuestions->count()} hal yang perlu saya pastikan. Saya tanyakan satu per satu ya.",
+                $openQuestions->count() === 1 => "Biar PRD-nya pas dengan kemauanmu, ada 1 hal yang perlu saya pastikan{$aspectText}:",
+                default => "Biar PRD-nya pas dengan kemauanmu, ada {$openQuestions->count()} hal yang mau saya gali{$aspectText}. Saya tanyakan satu per satu ya.",
             };
+            $hint = $options
+                ? "\n\nPilih salah satu, atau ketik jawabanmu sendiri. Kalau ingin langsung jadi, klik \"".self::SKIP_CHIP.'".'
+                : "\n\nKetik jawabanmu, atau klik \"".self::SKIP_CHIP.'" untuk melewati sisa pertanyaan.';
 
             $project->messages()->create([
                 'sender' => 'ai',
-                'content' => "{$intro}\n\n{$prefix}\n\n({$number}/{$total}) {$question->question}{$optionText}",
-                'quick_replies' => $options ?: null,
+                'content' => "{$intro}\n\n{$prefix}\n\n{$heading}\n{$question->question}{$optionText}{$hint}",
+                'quick_replies' => [...$options, self::SKIP_CHIP],
                 'related_prd_version_id' => $version->id,
             ]);
 
@@ -691,6 +738,7 @@ class ApiController extends Controller
 
             $version->ambiguityFlags()->create([
                 'code' => $code,
+                'aspect' => $ambiguity['aspect'] ?? null,
                 'question' => $ambiguity['question'],
                 'options' => $ambiguity['options'] ?? null,
                 'is_resolved' => false,
@@ -926,9 +974,12 @@ class ApiController extends Controller
             'objectives' => 'Tujuan',
             'target_users' => 'Target User',
             'user_stories' => 'User Story',
+            'user_flows' => 'Alur Penggunaan',
+            'ui_design' => 'Tampilan & Desain',
             'functional_requirements' => 'Requirement Fungsional',
             'acceptance_criteria' => 'Kriteria Selesai (Acceptance Criteria)',
             'non_functional_requirements' => 'Requirement Non-Fungsional',
+            'technical_requirements' => 'Kebutuhan Teknis',
             'business_rules' => 'Aturan & Logika Bisnis',
             'mvp_scope' => 'Lingkup MVP',
             'later_scope' => 'Ditunda (Versi Berikutnya)',

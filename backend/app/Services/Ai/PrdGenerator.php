@@ -2,6 +2,8 @@
 
 namespace App\Services\Ai;
 
+use App\Models\AmbiguityFlag;
+
 /**
  * PrdGenerator: orkestrasi logika requirement-engineering RencanaKU.
  *
@@ -48,22 +50,18 @@ class PrdGenerator
             ->chat($system, $user);
     }
 
-    /**
-     * Generate draft PRD dari ide awal user.
-     */
-    public function generate(string $prompt): array
-    {
-        $system = <<<'SYS'
-        Kamu adalah asisten product manager senior untuk platform RencanaKU.
-        Tugasmu mengubah ide kasar pengguna menjadi PRD (Product Requirement Document) terstruktur dalam Bahasa Indonesia.
-        Selalu balas HANYA dengan JSON valid (tanpa markdown, tanpa penjelasan) dengan bentuk tepat:
+    /** Bentuk JSON PRD yang diminta dari model (dipakai generate & revise). */
+    private const PRD_SCHEMA = <<<'JSON'
         {
           "title": string,
           "background": string,
           "objectives": string[],
           "target_users": string[],
+          "user_flows": string[],
+          "ui_design": string[],
           "functional_requirements": string[],
           "non_functional_requirements": string[],
+          "technical_requirements": string[],
           "business_rules": string[],
           "user_stories": string[],
           "acceptance_criteria": string[],
@@ -74,6 +72,27 @@ class PrdGenerator
           "constraints": string[],
           "open_questions": string[]
         }
+        JSON;
+
+    /** Field PRD berbentuk daftar, sesuai urutan tampil di dokumen. */
+    private const LIST_FIELDS = [
+        'objectives', 'target_users', 'user_flows', 'ui_design',
+        'functional_requirements', 'non_functional_requirements', 'technical_requirements',
+        'business_rules', 'user_stories', 'acceptance_criteria', 'mvp_scope', 'later_scope',
+        'data_entities', 'edge_cases', 'constraints', 'open_questions',
+    ];
+
+    /**
+     * Generate draft PRD dari ide awal user.
+     */
+    public function generate(string $prompt): array
+    {
+        $schema = self::PRD_SCHEMA;
+        $system = <<<SYS
+        Kamu adalah asisten product manager senior untuk platform RencanaKU.
+        Tugasmu mengubah ide kasar pengguna menjadi PRD (Product Requirement Document) terstruktur dalam Bahasa Indonesia.
+        Selalu balas HANYA dengan JSON valid (tanpa markdown, tanpa penjelasan) dengan bentuk tepat:
+        {$schema}
         Aturan pengisian:
         - Semua field berupa daftar WAJIB diisi sebagai poin-poin singkat, JANGAN digabung menjadi satu paragraf panjang.
         - "business_rules": aturan/logika inti aplikasi (bukan hanya rumus matematika). Contoh untuk aplikasi kasir: "Stok berkurang otomatis setiap transaksi". Contoh untuk aplikasi tugas: "Data yang melewati tenggat ditandai terlambat". Untuk aplikasi kalkulator, tuliskan rumusnya secara eksplisit (contoh: "Harga jual = HPP x (1 + margin%)"). Sesuaikan dengan domain ide; bila tidak ada aturan khusus, isi array kosong.
@@ -82,6 +101,9 @@ class PrdGenerator
         - "mvp_scope": fitur yang masuk versi pertama. "later_scope": fitur yang ditunda.
         - "data_entities": data utama yang disimpan beserta field pentingnya. Sesuaikan dengan domain (contoh kasir: "Transaksi: item, jumlah, total, waktu"; contoh tugas: "Tugas: judul, tenggat, status"). 
         - "edge_cases": kondisi batas/kondisi tidak biasa yang harus ditangani, sesuai domain ide (contoh umum: "input kosong", "data tidak ditemukan"; untuk kalkulator boleh "pembagian dengan nol").
+        - "user_flows": alur penggunaan langkah demi langkah, satu poin per alur dengan format "Nama alur: langkah 1 → langkah 2 → langkah 3". Contoh: "Catat penjualan: buka dashboard → klik Tambah → isi produk & jumlah → Simpan → total ringkasan ikut bertambah".
+        - "ui_design": kebutuhan tampilan & desain: halaman/layar utama beserta isinya, apa yang pertama terlihat saat aplikasi dibuka, gaya visual, dan perangkat utama (HP/laptop). Tulis hanya yang tersirat dari ide atau jawaban pengguna.
+        - "technical_requirements": kebutuhan teknis: jenis platform (web/mobile), teknologi yang diminta pengguna, kebutuhan login/akun, penyimpanan data, akses offline/online, dan integrasi layanan lain. Bila pengguna belum menyebut teknologi, tulis "Teknologi bebas, dipilih sesuai kebutuhan" alih-alih mengarang stack.
         Requirement harus spesifik, terukur bila memungkinkan, dan tidak saling bertentangan.
 
         PENTING — tetap setia pada permintaan pengguna:
@@ -95,9 +117,15 @@ class PrdGenerator
         return $this->normalize($this->ask('generate', $system, $user), $prompt);
     }
 
+    /** Batas pertanyaan per aspek, dan total satu set pertanyaan. */
+    private const QUESTIONS_PER_ASPECT = 2;
+
+    private const MAX_QUESTIONS = 6;
+
     /**
-     * Deteksi bagian requirement yang masih ambigu.
-     * Mengembalikan daftar ['question' => string, 'requirement_ref' => ?string].
+     * Susun satu set pertanyaan klarifikasi untuk menggali kemauan pengguna
+     * dari tiga sisi: alur penggunaan, tampilan & desain, dan teknis.
+     * Mengembalikan daftar ['key', 'aspect', 'question', 'requirement_ref', 'options'].
      */
     public function detectAmbiguities(array $prd): array
     {
@@ -106,17 +134,30 @@ class PrdGenerator
         $system = <<<'SYS'
         Kamu adalah asisten product manager ramah untuk platform RencanaKU.
         Penggunamu adalah orang awam yang TIDAK paham istilah teknis.
+        Tugasmu: menggali kemauan pengguna lebih dalam sebelum PRD ditulis rapi, lewat pertanyaan singkat dari TIGA sisi:
+
+        1. "alur" — Alur Penggunaan: siapa yang memakai sehari-hari, apa yang pertama dilakukan saat membuka aplikasi,
+           bagaimana data masuk (diketik manual, impor file, otomatis), langkah inti dari awal sampai selesai, apa yang terjadi setelahnya.
+        2. "tampilan" — Tampilan & Desain (frontend): apa yang paling penting langsung terlihat di halaman utama,
+           bentuk penyajian data (kartu ringkasan, tabel, grafik, kalender, daftar), dibuka lewat HP atau laptop, kesan/gaya tampilan yang diinginkan.
+        3. "teknis" — Teknis: perlu login atau tidak dan siapa saja yang punya akun, data disimpan di mana / perlu bisa offline,
+           teknologi atau bahasa pemrograman yang diinginkan, integrasi dengan layanan lain (pembayaran, WhatsApp, marketplace, Google), perlu ekspor data atau tidak.
 
         Aturan pertanyaan:
-        - Ajukan maksimal 1 pertanyaan yang PALING penting saja.
-        - Gunakan bahasa sehari-hari yang mudah dipahami orang awam (hindari kata seperti "requirement", "KPI", "SLA", "role", "2FA", "endpoint").
-        - Setiap pertanyaan WAJIB menyertakan 2-3 pilihan jawaban siap-klik dalam bentuk singkat, agar pengguna tinggal memilih tanpa harus mengetik panjang.
-        - Jika PRD sudah cukup jelas, kembalikan "ambiguities": [].
+        - Buat 1-2 pertanyaan untuk SETIAP sisi (maksimal 6 total), urut: alur, tampilan, teknis.
+        - Pertanyaan harus SPESIFIK terhadap ide pengguna, bukan pertanyaan umum yang bisa dipakai untuk aplikasi apa saja.
+          Contoh baik untuk dashboard penjualan: "Begitu dashboard dibuka, hal pertama yang paling penting langsung kelihatan apa?"
+        - JANGAN tanyakan hal yang sudah jelas dijawab di ide awal maupun isi PRD.
+        - Gunakan bahasa sehari-hari (hindari kata seperti "requirement", "KPI", "SLA", "role", "2FA", "endpoint", "frontend", "backend").
+          Untuk sisi teknis, jelaskan pilihannya dengan bahasa awam, mis. "Bebas, pilihkan yang paling cocok".
+        - Setiap pertanyaan WAJIB punya 3-4 pilihan jawaban siap-klik yang singkat (maks. ~6 kata) dan saling berbeda.
+        - Jika sebuah sisi sudah cukup jelas, lewati sisi tersebut. Jika semuanya jelas, kembalikan "ambiguities": [].
 
         Balas HANYA JSON valid dengan bentuk tepat:
         {
           "ambiguities": [
             {
+              "aspect": "alur" | "tampilan" | "teknis",
               "question": string,
               "requirement_ref": string|null,
               "options": string[]
@@ -172,28 +213,18 @@ class PrdGenerator
         $prdText = $this->prdToText($prd);
         $context = $question ? "Konteks pertanyaan klarifikasi: {$question}\n" : '';
 
-        $system = <<<'SYS'
+        $schema = self::PRD_SCHEMA;
+        $system = <<<SYS
         Kamu memperbarui PRD berdasarkan masukan pengguna. Jangan menghapus requirement lama kecuali diminta.
         Gabungkan informasi baru secara konsisten. Balas HANYA JSON valid dengan bentuk PRD yang sama:
-        {
-          "title": string,
-          "background": string,
-          "objectives": string[],
-          "target_users": string[],
-          "functional_requirements": string[],
-          "non_functional_requirements": string[],
-          "business_rules": string[],
-          "user_stories": string[],
-          "acceptance_criteria": string[],
-          "mvp_scope": string[],
-          "later_scope": string[],
-          "data_entities": string[],
-          "edge_cases": string[],
-          "constraints": string[],
-          "open_questions": string[]
-        }
-        Pertahankan field yang sudah ada; perbarui/hambah hanya yang terpengaruh masukan baru.
+        {$schema}
+        Pertahankan field yang sudah ada; perbarui/tambah hanya yang terpengaruh masukan baru.
         Setiap field berupa daftar tetap ditulis sebagai poin-poin, bukan paragraf.
+        Tempatkan jawaban sesuai sisinya, lalu sesuaikan field lain yang terdampak:
+        - Jawaban tentang alur penggunaan → "user_flows" (format "Nama alur: langkah 1 → langkah 2"), juga "user_stories" bila relevan.
+        - Jawaban tentang tampilan/desain → "ui_design" (halaman, isi yang pertama terlihat, bentuk penyajian, perangkat, gaya).
+        - Jawaban tentang teknis → "technical_requirements" (platform, teknologi, login/akun, penyimpanan, offline, integrasi).
+        Bila jawaban berarti pengguna menyerahkan pilihan ("bebas", "terserah"), tulis keputusan wajar yang sederhana dan sebutkan bahwa itu rekomendasi.
         SYS;
 
         $user = "[MODE:revise]\n[PROMPT:{$instruction}]\n{$context}[PRD:{$prdText}]";
@@ -249,6 +280,9 @@ class PrdGenerator
         $later = $strings($data['later_scope'] ?? $base['later_scope'] ?? []);
         $entities = $strings($data['data_entities'] ?? $base['data_entities'] ?? []);
         $edges = $strings($data['edge_cases'] ?? $base['edge_cases'] ?? []);
+        $userFlows = $strings($data['user_flows'] ?? $base['user_flows'] ?? []);
+        $uiDesign = $strings($data['ui_design'] ?? $base['ui_design'] ?? []);
+        $technical = $strings($data['technical_requirements'] ?? $base['technical_requirements'] ?? []);
 
         // --- Derivasi bila model tidak mengisi field turunan (jaminan general) ---
 
@@ -320,8 +354,11 @@ class PrdGenerator
             'background' => $background,
             'objectives' => $objectives,
             'target_users' => $targetUsers,
+            'user_flows' => $userFlows,
+            'ui_design' => $uiDesign,
             'functional_requirements' => $functional,
             'non_functional_requirements' => $nonFunctional,
+            'technical_requirements' => $technical,
             'business_rules' => $businessRules,
             'user_stories' => $userStories,
             'acceptance_criteria' => $acceptance,
@@ -339,24 +376,34 @@ class PrdGenerator
     {
         $out = [];
         $seen = [];
+        $perAspect = [];
         foreach ($items as $item) {
             if (is_string($item)) {
                 $question = trim($item);
                 $ref = null;
                 $key = null;
+                $aspect = null;
                 $options = [];
             } else {
                 $question = trim((string) ($item['question'] ?? $item['text'] ?? ''));
                 $ref = $item['requirement_ref'] ?? $item['ref'] ?? null;
                 $key = $item['key'] ?? null;
-                $options = array_values(array_filter(array_map(
+                $aspect = $this->normalizeAspect($item['aspect'] ?? $item['category'] ?? null);
+                $options = array_values(array_unique(array_filter(array_map(
                     fn ($opt) => is_string($opt) ? trim($opt) : trim((string) json_encode($opt)),
                     (array) ($item['options'] ?? [])
-                ), fn ($opt) => $opt !== ''));
-                $options = array_slice($options, 0, 3);
+                ), fn ($opt) => $opt !== '')));
+                $options = array_slice($options, 0, 4);
             }
 
             if ($question === '') {
+                continue;
+            }
+
+            // Jaga keseimbangan: tiap sisi maksimal beberapa pertanyaan saja.
+            $bucket = $aspect ?? 'lainnya';
+            $limit = $aspect ? self::QUESTIONS_PER_ASPECT : self::MAX_QUESTIONS;
+            if (($perAspect[$bucket] ?? 0) >= $limit) {
                 continue;
             }
 
@@ -368,11 +415,32 @@ class PrdGenerator
                 continue;
             }
             $seen[$key] = true;
+            $perAspect[$bucket] = ($perAspect[$bucket] ?? 0) + 1;
 
-            $out[] = ['key' => $key, 'question' => $question, 'requirement_ref' => $ref, 'options' => $options];
+            $out[] = ['key' => $key, 'aspect' => $aspect, 'question' => $question, 'requirement_ref' => $ref, 'options' => $options];
         }
 
-        return array_slice($out, 0, 1);
+        // Urutkan sesuai urutan sisi (alur → tampilan → teknis), stabil untuk
+        // pertanyaan dalam sisi yang sama.
+        $order = array_flip(array_keys(AmbiguityFlag::ASPECTS));
+        $indexed = array_map(null, array_keys($out), $out);
+        usort($indexed, fn ($a, $b) => [($order[$a[1]['aspect']] ?? 99), $a[0]] <=> [($order[$b[1]['aspect']] ?? 99), $b[0]]);
+
+        return array_slice(array_column($indexed, 1), 0, self::MAX_QUESTIONS);
+    }
+
+    /** Petakan label sisi dari model (bisa bervariasi) ke kunci baku. */
+    private function normalizeAspect(mixed $value): ?string
+    {
+        $text = mb_strtolower(trim((string) $value));
+
+        return match (true) {
+            $text === '' => null,
+            (bool) preg_match('/alur|flow|penggunaan|usage/u', $text) => 'alur',
+            (bool) preg_match('/tampil|desain|design|frontend|\bui\b|\bux\b/u', $text) => 'tampilan',
+            (bool) preg_match('/teknis|technical|tekno|backend|tech/u', $text) => 'teknis',
+            default => null,
+        };
     }
 
     private function normalizeContradictions(array $items): array
@@ -464,7 +532,8 @@ class PrdGenerator
         if (! empty($prd['source_prompt'])) {
             $lines[] = 'IDE AWAL PENGGUNA: '.$prd['source_prompt'];
         }
-        foreach (['background', 'objectives', 'target_users', 'functional_requirements', 'non_functional_requirements', 'business_rules', 'user_stories', 'acceptance_criteria', 'mvp_scope', 'later_scope', 'data_entities', 'edge_cases', 'constraints'] as $key) {
+        $fields = array_diff(['background', ...self::LIST_FIELDS], ['open_questions']);
+        foreach ($fields as $key) {
             $value = $prd[$key] ?? null;
             if (is_array($value)) {
                 $lines[] = strtoupper($key).': '.implode('; ', $value);
